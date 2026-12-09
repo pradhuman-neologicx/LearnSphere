@@ -1,0 +1,67 @@
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+
+const ROLE_COOKIE = 'ls_role'
+
+export function proxy(request: NextRequest) {
+  const { pathname, searchParams } = request.nextUrl
+  const role = request.cookies.get(ROLE_COOKIE)?.value
+
+  // Admin Login & Admin Console
+  if (pathname === '/admin/login') {
+    if (role === 'admin') {
+      return NextResponse.redirect(new URL('/admin', request.url))
+    }
+    return NextResponse.next()
+  }
+
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    if (role !== 'admin') {
+      return NextResponse.redirect(new URL('/admin/login', request.url))
+    }
+    return NextResponse.next()
+  }
+
+  // Student Portal
+  if (pathname === '/student' || pathname.startsWith('/student/')) {
+    if (role !== 'student') {
+      return NextResponse.redirect(new URL('/login?role=student', request.url))
+    }
+    return NextResponse.next()
+  }
+
+  // Instructor Portal
+  if (
+    pathname === '/instructor' ||
+    pathname.startsWith('/instructor/') ||
+    pathname === '/instucture'
+  ) {
+    if (role !== 'instructor') {
+      return NextResponse.redirect(new URL('/login?role=instructor', request.url))
+    }
+    return NextResponse.next()
+  }
+
+  // Website Login: if already signed in as student or instructor (without switching role), send to their dashboard
+  if (pathname === '/login') {
+    const requestedRole = searchParams.get('role')
+    if (role === 'student' && (!requestedRole || requestedRole === 'student')) {
+      return NextResponse.redirect(new URL('/student/dashboard', request.url))
+    }
+    if (role === 'instructor' && (!requestedRole || requestedRole === 'instructor')) {
+      return NextResponse.redirect(new URL('/instructor', request.url))
+    }
+  }
+
+  return NextResponse.next()
+}
+
+export const config = {
+  matcher: [
+    '/admin/:path*',
+    '/student/:path*',
+    '/instructor/:path*',
+    '/instucture',
+    '/login',
+  ],
+}
