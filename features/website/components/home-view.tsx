@@ -11,7 +11,6 @@ import {
   Compass,
   Layers3,
   Lightbulb,
-  Play,
   Quote,
   Sparkles,
   Video,
@@ -19,6 +18,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { CourseCard } from './course-card'
+import { StudentDemoButton } from './student-demo-button'
 import { getWebsiteHomeData } from '@/lib/mock/store'
 
 const CATEGORY_ICONS = [Layers3, Code2, Lightbulb, Compass, Sparkles]
@@ -93,12 +93,7 @@ export function WebsiteHomeView() {
                   >
                     Explore Courses <ArrowRight className="size-4" />
                   </Link>
-                  <Link
-                    href="/student/dashboard"
-                    className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-semibold text-foreground transition-colors hover:bg-background"
-                  >
-                    <Play className="size-4 text-primary" /> Open Student Demo
-                  </Link>
+                  <StudentDemoButton />
                 </div>
 
                 <div className="mt-8 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">

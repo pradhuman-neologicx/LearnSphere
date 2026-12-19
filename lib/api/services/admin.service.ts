@@ -4,6 +4,10 @@ import type {
   AdminOverview,
   AdminUserRow,
   AdminUserStatus,
+  Assessment,
+  AssessmentAttempt,
+  Assignment,
+  Certificate,
   Course,
   CourseMastersBundle,
   CourseModule,
@@ -11,6 +15,7 @@ import type {
   InstitutionStatus,
   MasterKind,
   MasterRecord,
+  OnlineClass,
   PaginatedList,
 } from '../types'
 
@@ -18,7 +23,8 @@ export type CreateAdminUserPayload = {
   name: string
   email: string
   phone: string
-  role: 'student' | 'instructor'
+  role: 'student' | 'instructor' | 'admin'
+  institutionId?: string
   courseIds?: string[]
   bio?: string
 }
@@ -43,6 +49,8 @@ export type CreateInstitutionPayload = {
   location: string
   plan: Institution['plan']
   notes?: string
+  courseIds?: string[]
+  userIds?: string[]
 }
 
 export type UpdateInstitutionPayload = Partial<CreateInstitutionPayload> & {
@@ -54,7 +62,9 @@ export type AdminInstitutionsStats = {
   total: number
   active: number
   inactive: number
-  totalSeats: number
+  mappedStudents: number
+  mappedInstructors: number
+  mappedCourses: number
 }
 
 export type CreateCoursePayload = {
@@ -62,6 +72,7 @@ export type CreateCoursePayload = {
   subtitle: string
   category: string
   level: string
+  institutionId?: string
   instructorId: string
   duration: string
   isFree: boolean
@@ -110,6 +121,7 @@ export const adminService = {
     limit?: number
     q?: string
     role?: string
+    institutionId?: string
     status?: string
   }) =>
     apiClient.get<PaginatedList<AdminUserRow, AdminUsersStats>>(API_ENDPOINTS.admin.users, {
@@ -152,6 +164,7 @@ export const adminService = {
     q?: string
     category?: string
     level?: string
+    institutionId?: string
     pricing?: 'all' | 'free' | 'paid'
     status?: string
   }) =>
@@ -189,4 +202,159 @@ export const adminService = {
 
   updateMaster: (payload: UpdateMasterPayload) =>
     apiClient.patch<MasterRecord>(API_ENDPOINTS.admin.masters, payload),
+
+  getClasses: () => apiClient.get<OnlineClass[]>(API_ENDPOINTS.admin.classes),
+
+  createClass: (payload: {
+    courseId: string
+    institutionId?: string
+    instructor?: string
+    title: string
+    dateLabel: string
+    timeLabel: string
+    duration: string
+    meetingUrl: string
+    description: string
+  }) => apiClient.post<OnlineClass>(API_ENDPOINTS.admin.classes, payload),
+
+  updateClass: (
+    classId: string,
+    payload: Partial<
+      Pick<
+        OnlineClass,
+        | 'status'
+        | 'title'
+        | 'institutionId'
+        | 'institutionName'
+        | 'instructor'
+        | 'meetingUrl'
+        | 'description'
+        | 'dateLabel'
+        | 'timeLabel'
+        | 'duration'
+      >
+    >,
+  ) =>
+    apiClient.patch<OnlineClass>(API_ENDPOINTS.admin.classById(classId), payload),
+
+  deleteClass: (classId: string) =>
+    apiClient.delete<{ deleted: boolean }>(API_ENDPOINTS.admin.classById(classId)),
+
+  getAssignments: () => apiClient.get<Assignment[]>(API_ENDPOINTS.admin.assignments),
+
+  createAssignment: (payload: {
+    courseId: string
+    title: string
+    instructions: string
+    dueDate: string
+    maxMarks: number
+    studentIds: string[]
+  }) => apiClient.post<Assignment>(API_ENDPOINTS.admin.assignments, payload),
+
+  updateAssignment: (
+    assignmentId: string,
+    payload: {
+      courseId: string
+      title: string
+      instructions: string
+      dueDate: string
+      maxMarks: number
+      studentIds: string[]
+    },
+  ) =>
+    apiClient.patch<Assignment>(
+      API_ENDPOINTS.admin.assignmentById(assignmentId),
+      payload,
+    ),
+
+  gradeAssignment: (payload: {
+    assignmentId: string
+    submissionId?: string
+    marksAwarded: number
+    instructorFeedback: string
+  }) => apiClient.post<Assignment>(API_ENDPOINTS.admin.gradeAssignment, payload),
+
+  deleteAssignment: (assignmentId: string) =>
+    apiClient.delete<{ deleted: boolean }>(
+      API_ENDPOINTS.admin.assignmentById(assignmentId),
+    ),
+
+  getAssessments: () =>
+    apiClient.get<{ assessments: Assessment[]; history: AssessmentAttempt[] }>(
+      API_ENDPOINTS.admin.assessments,
+    ),
+
+  createAssessment: (payload: {
+    courseId: string
+    title: string
+    description: string
+    durationMinutes: number
+    passingScore: number
+    studentIds: string[]
+    questions: Array<{
+      type: 'mcq' | 'true-false'
+      prompt: string
+      options: string[]
+      correctIndex: number
+      explanation: string
+      points: number
+    }>
+  }) => apiClient.post<Assessment>(API_ENDPOINTS.admin.assessments, payload),
+
+  updateAssessment: (
+    assessmentId: string,
+    payload: {
+      courseId: string
+      title: string
+      description: string
+      durationMinutes: number
+      passingScore: number
+      studentIds: string[]
+      questions: Array<{
+        type: 'mcq' | 'true-false'
+        prompt: string
+        options: string[]
+        correctIndex: number
+        explanation: string
+        points: number
+      }>
+    },
+  ) =>
+    apiClient.patch<Assessment>(
+      API_ENDPOINTS.admin.assessmentById(assessmentId),
+      payload,
+    ),
+
+  deleteAssessment: (assessmentId: string) =>
+    apiClient.delete<{ deleted: boolean }>(
+      API_ENDPOINTS.admin.assessmentById(assessmentId),
+    ),
+
+  getCertificates: () => apiClient.get<Certificate[]>(API_ENDPOINTS.admin.certificates),
+
+  issueCertificate: (payload: {
+    courseId: string
+    studentName: string
+    gradeLabel: string
+    issuedDate?: string
+  }) => apiClient.post<Certificate>(API_ENDPOINTS.admin.certificates, payload),
+
+  updateCertificate: (
+    certId: string,
+    payload: {
+      courseId?: string
+      studentName?: string
+      gradeLabel?: string
+      issuedDate?: string
+    },
+  ) =>
+    apiClient.patch<Certificate>(
+      API_ENDPOINTS.admin.certificateById(certId),
+      payload,
+    ),
+
+  deleteCertificate: (certId: string) =>
+    apiClient.delete<{ deleted: boolean }>(
+      API_ENDPOINTS.admin.certificateById(certId),
+    ),
 }

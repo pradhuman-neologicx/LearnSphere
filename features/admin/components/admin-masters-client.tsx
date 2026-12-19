@@ -1,10 +1,11 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import {
+  ArrowRight,
   CheckCircle2,
   Clock3,
-  Database,
   Eye,
   GraduationCap,
   Layers,
@@ -12,6 +13,7 @@ import {
   Plus,
   Search,
   SignalHigh,
+  SlidersHorizontal,
   X,
 } from 'lucide-react'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -19,13 +21,13 @@ import { PaginationBar } from '@/components/shared/pagination-bar'
 import { StatCard } from '@/components/shared/stat-card'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Card } from '@/components/ui/card'
-import { Input, Textarea } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { adminService } from '@/lib/api/services'
 import type { MasterKind, MasterRecord } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
 
-const MASTER_TABS: Array<{
-  kind: MasterKind
+const CONFIG_TABS: Array<{
+  kind: Exclude<MasterKind, 'instructor'>
   label: string
   singular: string
   subtitleLabel: string
@@ -56,18 +58,16 @@ const MASTER_TABS: Array<{
     subtitlePlaceholder: 'Standard project course pace',
     icon: Clock3,
   },
-  {
-    kind: 'instructor',
-    label: 'Instructors',
-    singular: 'Instructor',
-    subtitleLabel: 'Designation / Role Title',
-    subtitlePlaceholder: 'Principal Product Designer',
-    icon: GraduationCap,
-  },
 ]
 
-export function AdminMastersClient({ initialMasters }: { initialMasters: MasterRecord[] }) {
-  const [kind, setKind] = useState<MasterKind>('category')
+export function AdminMastersClient({
+  initialMasters,
+  instructorSummary,
+}: {
+  initialMasters: MasterRecord[]
+  instructorSummary?: { total: number; active: number }
+}) {
+  const [kind, setKind] = useState<Exclude<MasterKind, 'instructor'>>('category')
   const [limit, setLimit] = useState(5)
   const [page, setPage] = useState(1)
   const initialFiltered = initialMasters.filter((m) => m.kind === 'category')
@@ -92,14 +92,17 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
   const [editingItem, setEditingItem] = useState<MasterRecord | null>(null)
   const [name, setName] = useState('')
   const [subtitle, setSubtitle] = useState('')
-  const [bio, setBio] = useState('')
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  const currentMeta = MASTER_TABS.find((t) => t.kind === kind) ?? MASTER_TABS[0]
+  const currentMeta = CONFIG_TABS.find((t) => t.kind === kind) ?? CONFIG_TABS[0]
 
-  const loadMasters = useCallback(
-    async (targetKind: MasterKind, targetPage: number, targetLimit: number) => {
+  const loadConfigItems = useCallback(
+    async (
+      targetKind: Exclude<MasterKind, 'instructor'>,
+      targetPage: number,
+      targetLimit: number,
+    ) => {
       try {
         const res = await adminService.getMasters({
           kind: targetKind,
@@ -122,10 +125,10 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      void loadMasters(kind, page, limit)
+      void loadConfigItems(kind, page, limit)
     }, 100)
     return () => window.clearTimeout(timer)
-  }, [loadMasters, kind, page, limit])
+  }, [loadConfigItems, kind, page, limit])
 
   function showNotice(msg: string) {
     setNotice(msg)
@@ -136,7 +139,6 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
     setEditingItem(null)
     setName('')
     setSubtitle('')
-    setBio('')
     setFormError('')
     setFormOpen(true)
   }
@@ -146,7 +148,6 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
     setEditingItem(item)
     setName(item.name)
     setSubtitle(item.subtitle ?? '')
-    setBio(item.bio ?? '')
     setFormError('')
     setFormOpen(true)
   }
@@ -163,7 +164,7 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
         setViewingItem(res.data)
       }
       showNotice(`${res.data.name} set to ${nextStatus}.`)
-      await loadMasters(kind, page, limit)
+      await loadConfigItems(kind, page, limit)
     } finally {
       setTogglingId('')
     }
@@ -180,24 +181,24 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
           masterId: editingItem.id,
           name,
           subtitle,
-          bio: kind === 'instructor' ? bio : undefined,
         })
         showNotice(`Updated ${currentMeta.singular.toLowerCase()} "${res.data.name}".`)
-        await loadMasters(kind, page, limit)
+        await loadConfigItems(kind, page, limit)
       } else {
         const res = await adminService.createMaster({
           kind,
           name,
           subtitle,
-          bio: kind === 'instructor' ? bio : undefined,
         })
         showNotice(`Added ${currentMeta.singular.toLowerCase()} "${res.data.name}".`)
         setPage(1)
-        await loadMasters(kind, 1, limit)
+        await loadConfigItems(kind, 1, limit)
       }
       setFormOpen(false)
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Unable to save master record.')
+      setFormError(
+        err instanceof Error ? err.message : 'Unable to save configuration option.',
+      )
     } finally {
       setSaving(false)
     }
@@ -208,13 +209,13 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-primary">
-            Dropdown Masters
+            Configuration
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Course Masters &amp; Taxonomy
+            Course Configuration
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage Categories, Levels, Durations, and Instructors used in Course dropdowns.
+            Manage Categories, Levels, and Durations used across the course catalog and forms.
           </p>
         </div>
 
@@ -227,9 +228,36 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
         </button>
       </div>
 
-      {/* Master Category Tabs */}
+      {/* Instructors moved to Users & Roles notice */}
+      <Card className="flex flex-col justify-between gap-3 border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center">
+        <div className="flex items-start gap-3 sm:items-center">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <GraduationCap className="size-4" />
+          </span>
+          <div>
+            <p className="text-xs font-bold text-foreground">
+              Instructors are managed in Users &amp; Roles
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Keep instructor accounts, status, bios, and assigned courses in one place — no
+              duplicate records.
+              {instructorSummary
+                ? ` Currently ${instructorSummary.active} active of ${instructorSummary.total} total instructors.`
+                : ''}
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/admin/users?role=instructor"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:bg-muted sm:self-center"
+        >
+          Manage Instructors <ArrowRight className="size-3.5 text-primary" />
+        </Link>
+      </Card>
+
+      {/* Configuration Tabs */}
       <div className="flex flex-wrap gap-2">
-        {MASTER_TABS.map((tab) => {
+        {CONFIG_TABS.map((tab) => {
           const Icon = tab.icon
           return (
             <button
@@ -259,8 +287,8 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
         <StatCard
           label={`Total ${currentMeta.label}`}
           value={stats.total}
-          hint="Configured master values"
-          icon={<Database className="size-4" />}
+          hint="Configured options"
+          icon={<SlidersHorizontal className="size-4" />}
         />
         <StatCard
           label="Active Values"
@@ -417,13 +445,13 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
         </div>
       ) : (
         <EmptyState
-          icon={<Database className="size-6" />}
+          icon={<SlidersHorizontal className="size-6" />}
           title={`No matching ${currentMeta.label.toLowerCase()}`}
-          description="Try clearing filters or add a new master value."
+          description="Try clearing filters or add a new configuration option."
         />
       )}
 
-      {/* View Master Modal */}
+      {/* View Configuration Modal */}
       {viewingItem ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-xs"
@@ -438,7 +466,7 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
                   <StatusBadge status={viewingItem.status} />
                 </div>
                 <p className="mt-1 text-xs capitalize text-muted-foreground">
-                  {viewingItem.kind} master · Created {viewingItem.createdAt}
+                  {viewingItem.kind} option · Created {viewingItem.createdAt}
                 </p>
               </div>
               <button
@@ -492,7 +520,7 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
         </div>
       ) : null}
 
-      {/* Add / Edit Master Modal */}
+      {/* Add / Edit Configuration Modal */}
       {formOpen ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-xs"
@@ -503,7 +531,7 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
             <div className="flex items-center justify-between border-b border-border bg-muted/40 px-6 py-4">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                  {editingItem ? 'Update Master' : 'Create Master'}
+                  {editingItem ? 'Update Configuration' : 'Add Configuration'}
                 </p>
                 <h2 className="text-lg font-bold text-foreground">
                   {editingItem
@@ -545,21 +573,6 @@ export function AdminMastersClient({ initialMasters }: { initialMasters: MasterR
                   placeholder={currentMeta.subtitlePlaceholder}
                 />
               </div>
-
-              {kind === 'instructor' ? (
-                <div>
-                  <label htmlFor="m-bio" className="mb-1.5 block text-xs font-semibold">
-                    Instructor Bio
-                  </label>
-                  <Textarea
-                    id="m-bio"
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                    placeholder="Short faculty biography displayed on Course Details…"
-                    className="min-h-20"
-                  />
-                </div>
-              ) : null}
 
               {formError ? (
                 <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">

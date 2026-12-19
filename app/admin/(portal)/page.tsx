@@ -1,9 +1,12 @@
 import { AdminOverviewClient } from '@/features/admin/components/admin-views'
-import { getAdminOverviewData } from '@/lib/mock/store'
+import { getAdminOverviewData, getCurrentAdminContext } from '@/lib/mock/store'
 
 export const dynamic = 'force-dynamic'
 
 export default function AdminOverviewPage() {
-  const data = getAdminOverviewData()
-  return <AdminOverviewClient data={data} />
+  const adminContext = getCurrentAdminContext()
+  const data = getAdminOverviewData(
+    adminContext.isSuperAdmin ? undefined : adminContext.institutionId,
+  )
+  return <AdminOverviewClient data={data} adminContext={adminContext} />
 }

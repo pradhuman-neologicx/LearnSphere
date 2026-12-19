@@ -38,6 +38,8 @@ export const API_ENDPOINTS = {
     submitAssessment: '/student/assessments/submit',
     assignments: '/student/assignments',
     submitAssignment: '/student/assignments/submit',
+    assignmentFile: (fileId: string, download = false) =>
+      `/files/assignments/${encodeURIComponent(fileId)}${download ? '?download=1' : ''}`,
     classes: '/student/classes',
     certificates: '/student/certificates',
     notifications: '/student/notifications',
@@ -48,12 +50,30 @@ export const API_ENDPOINTS = {
     overview: '/instructor/overview',
     courses: '/instructor/courses',
     classes: '/instructor/classes',
+    assignments: '/instructor/assignments',
+    deleteAssignment: (assignmentId: string) =>
+      `/instructor/assignments/${encodeURIComponent(assignmentId)}`,
     gradeAssignment: '/instructor/assignments/grade',
+    assessments: '/instructor/assessments',
+    assessmentById: (assessmentId: string) =>
+      `/instructor/assessments/${encodeURIComponent(assessmentId)}`,
   },
   admin: {
     overview: '/admin/overview',
     users: '/admin/users',
     courses: '/admin/courses',
+    classes: '/admin/classes',
+    classById: (classId: string) => `/admin/classes/${encodeURIComponent(classId)}`,
+    assignments: '/admin/assignments',
+    assignmentById: (assignmentId: string) =>
+      `/admin/assignments/${encodeURIComponent(assignmentId)}`,
+    gradeAssignment: '/admin/assignments/grade',
+    assessments: '/admin/assessments',
+    assessmentById: (assessmentId: string) =>
+      `/admin/assessments/${encodeURIComponent(assessmentId)}`,
+    certificates: '/admin/certificates',
+    certificateById: (certId: string) =>
+      `/admin/certificates/${encodeURIComponent(certId)}`,
     institutions: '/admin/institutions',
     masters: '/admin/masters',
     settings: '/admin/settings',

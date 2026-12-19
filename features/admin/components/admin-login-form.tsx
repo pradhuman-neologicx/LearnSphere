@@ -3,31 +3,81 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, ArrowRight, CheckCircle2, Lock, ShieldCheck } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  Lock,
+  ShieldCheck,
+} from 'lucide-react'
 import { BrandLogo } from '@/components/shared/brand-logo'
 import { Input } from '@/components/ui/input'
 import { authService } from '@/lib/api/services'
+import { cn } from '@/lib/utils'
+
+const DEMO_ACCOUNTS = [
+  {
+    id: 'super',
+    label: 'Super Admin',
+    hint: 'Full platform access (all institutions, configuration & settings)',
+    email: 'admin@learnsphere.edu',
+    pass: 'learnsphere-admin',
+    badge: 'Super Admin',
+  },
+  {
+    id: 'horizon',
+    label: 'Horizon Admin',
+    hint: 'Admin · Horizon Design & Tech Institute only',
+    email: 'horizon.admin@learnsphere.edu',
+    pass: 'learnsphere-admin',
+    badge: 'Admin',
+  },
+  {
+    id: 'riverdale',
+    label: 'Riverdale Admin',
+    hint: 'Admin · Riverdale Polytechnic College only',
+    email: 'riverdale.admin@learnsphere.edu',
+    pass: 'learnsphere-admin',
+    badge: 'Admin',
+  },
+] as const
 
 export function AdminLoginForm() {
   const router = useRouter()
+  const [selectedDemo, setSelectedDemo] = useState<string>('super')
+  const [email, setEmail] = useState<string>(DEMO_ACCOUNTS[0].email)
+  const [password, setPassword] = useState<string>(DEMO_ACCOUNTS[0].pass)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
+  function pickDemo(account: (typeof DEMO_ACCOUNTS)[number]) {
+    setSelectedDemo(account.id)
+    setEmail(account.email)
+    setPassword(account.pass)
+    setError('')
+    setSuccess('')
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const formData = new FormData(event.currentTarget)
     setBusy(true)
     setError('')
     setSuccess('')
 
     try {
-      await authService.login({
-        email: String(formData.get('email') ?? ''),
-        password: String(formData.get('password') ?? ''),
-        role: 'admin',
+      const res = await authService.login({
+        email,
+        password,
+        role: email.trim().toLowerCase() === 'admin@learnsphere.edu' ? 'super_admin' : 'admin',
       })
-      setSuccess('Authenticated as Platform Admin. Opening Admin Console…')
+      const user = res.data.user
+      const roleLabel =
+        user.role === 'super_admin'
+          ? 'Super Admin'
+          : `Admin${user.institutionName ? ` · ${user.institutionName}` : ''}`
+      setSuccess(`Authenticated as ${roleLabel}. Opening Console…`)
       window.setTimeout(() => {
         router.push('/admin')
         router.refresh()
@@ -55,32 +105,66 @@ export function AdminLoginForm() {
 
       <main className="flex flex-1 items-center py-10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-border bg-card shadow-sm lg:grid-cols-12">
+          <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-border bg-card shadow-sm lg:grid-cols-12">
             {/* Left Security Panel */}
             <div className="flex flex-col justify-between bg-foreground p-7 text-white sm:p-9 lg:col-span-5">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-accent">
-                  <ShieldCheck className="size-3.5" /> Restricted Console
+                  <ShieldCheck className="size-3.5" /> Role-Based Admin Console
                 </span>
                 <h1 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">
                   LearnSphere Admin Portal
                 </h1>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                  Single-tenant platform governance for user directories, course publishing,
-                  institutions, and API environment controls.
+                  Sign in as a <strong className="text-white">Super Admin</strong> for full
+                  platform governance, or as an <strong className="text-white">Admin</strong> to
+                  manage a single assigned institution.
                 </p>
               </div>
 
-              <div className="mt-8 rounded-2xl border border-white/15 bg-white/5 p-4 text-xs text-slate-200">
-                <p className="font-semibold text-white">Single Backend Admin Provisioning</p>
-                <p className="mt-1 leading-relaxed text-slate-300">
-                  Public registration is disabled for administrators. Sign in using your
-                  backend-issued credentials:
+              <div className="mt-8 space-y-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Quick Fill Demo Accounts
                 </p>
-                <div className="mt-2.5 space-y-1 font-mono text-[11px] text-accent">
-                  <p>Email: admin@learnsphere.edu</p>
-                  <p>Pass: learnsphere-admin</p>
-                </div>
+                {DEMO_ACCOUNTS.map((acc) => {
+                  const active = selectedDemo === acc.id
+                  return (
+                    <button
+                      key={acc.id}
+                      type="button"
+                      onClick={() => pickDemo(acc)}
+                      className={cn(
+                        'w-full rounded-2xl border p-3.5 text-left transition-colors',
+                        active
+                          ? 'border-accent bg-white/10 text-white'
+                          : 'border-white/15 bg-white/5 text-slate-200 hover:bg-white/10',
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold">
+                          {acc.id === 'super' ? (
+                            <ShieldCheck className="size-3.5 text-accent" />
+                          ) : (
+                            <Building2 className="size-3.5 text-sky-300" />
+                          )}
+                          {acc.label}
+                        </span>
+                        <span
+                          className={cn(
+                            'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                            acc.id === 'super'
+                              ? 'bg-accent/20 text-accent'
+                              : 'bg-sky-400/20 text-sky-200',
+                          )}
+                        >
+                          {acc.badge}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-300">{acc.hint}</p>
+                      <p className="mt-1.5 font-mono text-[11px] text-accent">{acc.email}</p>
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
@@ -93,7 +177,7 @@ export function AdminLoginForm() {
                 Sign in to Admin Console
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Enter your administrator email and password to continue.
+                Enter your Super Admin or Institution Admin credentials to continue.
               </p>
 
               <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -105,7 +189,11 @@ export function AdminLoginForm() {
                     id="admin-email"
                     name="email"
                     type="email"
-                    defaultValue="admin@learnsphere.edu"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      setSelectedDemo('')
+                    }}
                     required
                   />
                 </div>
@@ -118,7 +206,8 @@ export function AdminLoginForm() {
                     id="admin-password"
                     name="password"
                     type="password"
-                    defaultValue="learnsphere-admin"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     minLength={8}
                     required
                   />
@@ -144,12 +233,17 @@ export function AdminLoginForm() {
                   disabled={busy}
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
                 >
-                  {busy ? 'Verifying…' : 'Sign In to Admin'}
+                  {busy ? 'Verifying…' : 'Sign In to Console'}
                   <ArrowRight className="size-4" />
                 </button>
               </form>
 
-              <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted-foreground">
+              <p className="mt-5 rounded-xl bg-muted/60 px-3.5 py-2.5 text-[11px] text-muted-foreground">
+                Demo password for all seeded and newly created Institution Admin accounts:{' '}
+                <code className="font-mono font-semibold text-foreground">learnsphere-admin</code>
+              </p>
+
+              <div className="mt-5 border-t border-border pt-4 text-center text-xs text-muted-foreground">
                 Looking for Student or Instructor sign-in?{' '}
                 <Link href="/login" className="font-semibold text-primary hover:underline">
                   Go to Website Login

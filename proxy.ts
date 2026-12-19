@@ -7,17 +7,29 @@ export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
   const role = request.cookies.get(ROLE_COOKIE)?.value
 
+  const isAdminRole = role === 'admin' || role === 'super_admin'
+
   // Admin Login & Admin Console
   if (pathname === '/admin/login') {
-    if (role === 'admin') {
+    if (isAdminRole) {
       return NextResponse.redirect(new URL('/admin', request.url))
     }
     return NextResponse.next()
   }
 
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    if (role !== 'admin') {
+    if (!isAdminRole) {
       return NextResponse.redirect(new URL('/admin/login', request.url))
+    }
+    // Institution Admin cannot access Institutions, Configuration, or Settings
+    if (
+      role === 'admin' &&
+      (pathname.startsWith('/admin/institutions') ||
+        pathname.startsWith('/admin/configuration') ||
+        pathname.startsWith('/admin/masters') ||
+        pathname.startsWith('/admin/settings'))
+    ) {
+      return NextResponse.redirect(new URL('/admin', request.url))
     }
     return NextResponse.next()
   }

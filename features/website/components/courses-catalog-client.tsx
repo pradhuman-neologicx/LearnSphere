@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { BookOpen, RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
 import { EmptyState } from '@/components/shared/empty-state'
-import { Input, Select } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { websiteService } from '@/lib/api/services'
 import type { Course } from '@/lib/api/types'
 import { CourseCard } from './course-card'
@@ -27,6 +28,10 @@ export function CoursesCatalogClient({
   const [pricing, setPricing] = useState<'all' | 'free' | 'paid'>('all')
   const [courses, setCourses] = useState<Course[]>(initialCourses)
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    setCategory(initialCategory)
+  }, [initialCategory])
 
   useEffect(() => {
     websiteService

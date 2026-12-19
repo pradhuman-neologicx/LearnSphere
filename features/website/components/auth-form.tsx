@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, CheckCircle2, KeyRound, ShieldCheck } from 'lucide-react'
@@ -16,6 +17,7 @@ const ROLE_TARGETS: Record<UserRole, string> = {
   student: '/student/dashboard',
   instructor: '/instructor',
   admin: '/admin',
+  super_admin: '/admin',
 }
 
 export function AuthForm({
@@ -33,7 +35,8 @@ export function AuthForm({
   const [resetPreviewToken, setResetPreviewToken] = useState('')
 
   const selectableRoles: UserRole[] = ['student', 'instructor']
-  const effectiveRole: UserRole = role === 'admin' ? 'student' : role
+  const effectiveRole: UserRole =
+    role === 'admin' || role === 'super_admin' ? 'student' : role
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -143,32 +146,63 @@ export function AuthForm({
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid items-stretch gap-8 lg:grid-cols-12">
           {/* Left Context Card */}
-          <div className="flex flex-col justify-between rounded-3xl bg-foreground p-7 text-card sm:p-10 lg:col-span-5">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-accent">
+          <div className="relative flex min-h-120 flex-col justify-between overflow-hidden rounded-3xl bg-foreground p-7 text-card shadow-sm sm:p-10 lg:col-span-5">
+            <Image
+              src="/images/auth-panel-bg.jpg"
+              alt="Learner studying at a desk on a laptop in a modern learning studio"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 42vw"
+              className="object-cover object-[center_45%]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(7, 29, 73, 0.94) 0%, rgba(7, 29, 73, 0.80) 36%, rgba(7, 29, 73, 0.30) 60%, rgba(7, 29, 73, 0.82) 82%, rgba(7, 29, 73, 0.96) 100%)',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(7, 29, 73, 0.50) 0%, rgba(7, 29, 73, 0.15) 55%, rgba(7, 29, 73, 0) 100%)',
+              }}
+            />
+
+            <div className="relative z-10">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#071d49]/80 px-3 py-1 text-xs font-semibold text-accent backdrop-blur-xs">
                 <ShieldCheck className="size-3.5" /> Unified LMS Access
               </span>
-              <h1 className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">
+              <h1
+                className="mt-6 text-3xl font-bold tracking-tight text-white sm:text-4xl"
+                style={{ textShadow: '0 2px 14px rgba(7, 29, 73, 0.55)' }}
+              >
                 One platform for learners, instructors &amp; institutions.
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              <p
+                className="mt-3 text-sm leading-relaxed text-white/90"
+                style={{ textShadow: '0 1px 10px rgba(7, 29, 73, 0.65)' }}
+              >
                 Access your structured courses, live sessions, assessments, and certificates.
                 Switch portals seamlessly in demo mode.
               </p>
             </div>
 
-            <div className="mt-8 space-y-3 border-t border-white/15 pt-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="relative z-10 mt-8 space-y-3 border-t border-white/25 pt-6">
+              <p className="text-xs font-semibold uppercase tracking-wider text-white/85">
                 Instant Demo Portal Launch
               </p>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
                 {(['student', 'instructor'] as UserRole[]).map((demoRole) => (
                   <button
                     key={demoRole}
                     type="button"
                     disabled={busy}
                     onClick={() => quickDemoLogin(demoRole)}
-                    className="flex items-center justify-between rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-left text-xs font-semibold text-white transition-colors hover:bg-white/15"
+                    className="flex items-center justify-between rounded-xl border border-white/25 bg-[#071d49]/80 px-4 py-3 text-left text-xs font-semibold text-white shadow-xs backdrop-blur-md transition-colors hover:border-white/40 hover:bg-[#071d49]/95"
                   >
                     <span className="capitalize">Enter as {demoRole}</span>
                     <ArrowRight className="size-3.5 text-accent" />

@@ -8,6 +8,7 @@ import {
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
+  Clock3,
   Plus,
   Users,
   Video,
@@ -16,6 +17,11 @@ import { StatCard } from '@/components/shared/stat-card'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
+import {
+  DatePicker,
+  formatReadableDate,
+  toIsoDateString,
+} from '@/components/ui/date-picker'
 import { Input, Select, Textarea } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { instructorService } from '@/lib/api/services'
@@ -108,17 +114,24 @@ export function InstructorOverviewClient({ data }: { data: InstructorOverview })
             </Link>
           </div>
           <div className="space-y-3">
-            {data.assignments.map((item) => (
-              <div key={item.id} className="rounded-xl border border-border p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-foreground">{item.title}</p>
-                  <StatusBadge status={item.status} />
+            {data.assignments.map((item) => {
+              const subs = item.submissions ?? []
+              const submitted = subs.filter(
+                (s) => s.status === 'Submitted' || s.status === 'Graded',
+              ).length
+              const graded = subs.filter((s) => s.status === 'Graded').length
+              return (
+                <div key={item.id} className="rounded-xl border border-border p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-foreground">{item.title}</p>
+                    <StatusBadge status={item.status} />
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {item.courseTitle} · {submitted}/{subs.length} submitted · {graded} graded · Due {item.dueDate}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {item.courseTitle} · Due {item.dueDate}
-                </p>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </Card>
       </div>
@@ -126,30 +139,90 @@ export function InstructorOverviewClient({ data }: { data: InstructorOverview })
   )
 }
 
+const DURATION_OPTIONS = [30, 45, 60, 90, 120] as const
+
+function buildTimeSlots(stepMinutes = 30): Array<{ value: string; label: string; minutes: number }> {
+  const slots: Array<{ value: string; label: string; minutes: number }> = []
+  for (let total = 6 * 60; total <= 22 * 60; total += stepMinutes) {
+    const h24 = Math.floor(total / 60)
+    const m = total % 60
+    const suffix = h24 >= 12 ? 'PM' : 'AM'
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12
+    const label = `${h12}:${String(m).padStart(2, '0')} ${suffix}`
+    slots.push({
+      value: String(total),
+      label,
+      minutes: total,
+    })
+  }
+  return slots
+}
+
+const TIME_SLOTS = buildTimeSlots(30)
+
+function formatMinutesAsTime(totalMinutes: number): string {
+  const normalized = ((totalMinutes % (24 * 60)) + 24 * 60) % (24 * 60)
+  const h24 = Math.floor(normalized / 60)
+  const m = normalized % 60
+  const suffix = h24 >= 12 ? 'PM' : 'AM'
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12
+  return `${h12}:${String(m).padStart(2, '0')} ${suffix}`
+}
+
 export function InstructorClassesClient({ data }: { data: InstructorOverview }) {
   const [classes, setClasses] = useState(data.classes)
+  const [courseId, setCourseId] = useState(data.courses[0]?.id ?? '')
+  const [sessionTitle, setSessionTitle] = useState('')
+  const [dateIso, setDateIso] = useState(() => toIsoDateString(new Date()))
+  const [startMinutes, setStartMinutes] = useState('1020') // 5:00 PM
+  const [durationMinutes, setDurationMinutes] = useState<number>(60)
+  const [meetingUrl, setMeetingUrl] = useState('https://meet.google.com/new')
+  const [description, setDescription] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+
+  const startNum = Number(startMinutes)
+  const endMinutes = startNum + durationMinutes
+  const computedTimeLabel = `${formatMinutesAsTime(startNum)} – ${formatMinutesAsTime(endMinutes)}`
+  const computedDateLabel = formatReadableDate(dateIso, true)
+  const minTodayIso = toIsoDateString(new Date())
 
   async function handleSchedule(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = event.currentTarget
-    const fd = new FormData(form)
-    setBusy(true)
+    setError('')
     setNotice('')
+
+    if (!courseId) {
+      setError('Please select one of your assigned courses.')
+      return
+    }
+    if (!sessionTitle.trim()) {
+      setError('Please enter a session title.')
+      return
+    }
+    if (!dateIso) {
+      setError('Please choose a date from the calendar.')
+      return
+    }
+
+    setBusy(true)
     try {
       const res = await instructorService.scheduleClass({
-        courseId: String(fd.get('courseId') ?? 'c1'),
-        title: String(fd.get('title') ?? ''),
-        dateLabel: String(fd.get('dateLabel') ?? ''),
-        timeLabel: String(fd.get('timeLabel') ?? ''),
-        duration: String(fd.get('duration') ?? '60 min'),
-        meetingUrl: String(fd.get('meetingUrl') ?? 'https://meet.google.com/new'),
-        description: String(fd.get('description') ?? ''),
+        courseId,
+        title: sessionTitle.trim(),
+        dateLabel: computedDateLabel,
+        timeLabel: computedTimeLabel,
+        duration: `${durationMinutes} min`,
+        meetingUrl: meetingUrl.trim() || 'https://meet.google.com/new',
+        description: description.trim() || 'Live cohort workshop and Q&A session.',
       })
       setClasses((prev) => [res.data, ...prev])
       setNotice('Live session scheduled and published to the Student Portal.')
-      form.reset()
+      setSessionTitle('')
+      setDescription('')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to schedule live class.')
     } finally {
       setBusy(false)
     }
@@ -162,6 +235,9 @@ export function InstructorClassesClient({ data }: { data: InstructorOverview }) 
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Online Classes Schedule
         </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Pick a date from the calendar, select start time and duration, and publish live workshops to your students.
+        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
@@ -169,10 +245,14 @@ export function InstructorClassesClient({ data }: { data: InstructorOverview }) 
           <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
             <Plus className="size-4 text-primary" /> Schedule New Class
           </h2>
-          <form onSubmit={handleSchedule} className="mt-4 space-y-3.5">
+          <form onSubmit={handleSchedule} className="mt-4 space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold">Course</label>
-              <Select name="courseId" className="w-full">
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">Course</label>
+              <Select
+                value={courseId}
+                onChange={(e) => setCourseId(e.target.value)}
+                className="w-full"
+              >
                 {data.courses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.title}
@@ -180,42 +260,125 @@ export function InstructorClassesClient({ data }: { data: InstructorOverview }) 
                 ))}
               </Select>
             </div>
+
             <div>
-              <label className="mb-1 block text-xs font-semibold">Session Title</label>
-              <Input name="title" placeholder="Portfolio Critique & Q&A" required />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Date</label>
-                <Input name="dateLabel" placeholder="Dec 10, 2026" required />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Time</label>
-                <Input name="timeLabel" placeholder="5:00 PM – 6:00 PM" required />
-              </div>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Meeting URL</label>
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                Session Title
+              </label>
               <Input
-                name="meetingUrl"
-                type="url"
-                defaultValue="https://meet.google.com/new"
+                value={sessionTitle}
+                onChange={(e) => setSessionTitle(e.target.value)}
+                placeholder="Portfolio Critique & Q&A"
                 required
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Description</label>
-              <Textarea name="description" placeholder="Agenda for this live workshop…" />
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                  Session Date
+                </label>
+                <DatePicker
+                  value={dateIso}
+                  onChange={setDateIso}
+                  minDate={minTodayIso}
+                  placeholder="Pick a date"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                  Start Time
+                </label>
+                <Select
+                  value={startMinutes}
+                  onChange={(e) => setStartMinutes(e.target.value)}
+                  className="w-full"
+                >
+                  {TIME_SLOTS.map((slot) => (
+                    <option key={slot.value} value={slot.value}>
+                      {slot.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
             </div>
+
+            {/* Duration Selection */}
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                Duration
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {DURATION_OPTIONS.map((mins) => (
+                  <button
+                    key={mins}
+                    type="button"
+                    onClick={() => setDurationMinutes(mins)}
+                    className={`h-8 rounded-full px-3 text-xs font-semibold transition ${
+                      durationMinutes === mins
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
+                    }`}
+                  >
+                    {mins} min
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Live Schedule Preview */}
+            <div className="flex items-center gap-2.5 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-xs">
+              <Clock3 className="size-4 shrink-0 text-primary" />
+              <div className="min-w-0">
+                <p className="font-bold text-foreground">
+                  {computedDateLabel} · {computedTimeLabel}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  Duration: {durationMinutes} minutes
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                Meeting URL
+              </label>
+              <Input
+                type="url"
+                value={meetingUrl}
+                onChange={(e) => setMeetingUrl(e.target.value)}
+                required
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                Description
+              </label>
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Agenda for this live workshop…"
+              />
+            </div>
+
+            {error ? (
+              <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
+                {error}
+              </p>
+            ) : null}
+
             {notice ? (
-              <p className="rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+              <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+                <CheckCircle2 className="size-4 shrink-0" />
                 {notice}
               </p>
             ) : null}
+
             <button
               type="submit"
-              disabled={busy}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary text-xs font-semibold text-primary-foreground"
+              disabled={busy || data.courses.length === 0}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary text-xs font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
             >
               {busy ? 'Scheduling…' : 'Publish Live Class'}
             </button>
@@ -232,7 +395,8 @@ export function InstructorClassesClient({ data }: { data: InstructorOverview }) 
               <h3 className="mt-2.5 text-base font-bold text-foreground">{cls.title}</h3>
               <p className="mt-1 text-xs text-muted-foreground">{cls.description}</p>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
-                <span className="font-medium text-foreground">
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                  <CalendarDays className="size-3.5 text-primary" />
                   {cls.dateLabel} · {cls.timeLabel}
                 </span>
                 <a
@@ -247,84 +411,6 @@ export function InstructorClassesClient({ data }: { data: InstructorOverview }) 
             </Card>
           ))}
         </div>
-      </div>
-    </div>
-  )
-}
-
-export function InstructorAssignmentsClient({ data }: { data: InstructorOverview }) {
-  const [assignments, setAssignments] = useState(data.assignments)
-  const [marks, setMarks] = useState<Record<string, string>>({})
-  const [feedback, setFeedback] = useState<Record<string, string>>({})
-  const [notice, setNotice] = useState('')
-
-  async function gradeTask(assignmentId: string) {
-    const score = Number(marks[assignmentId] ?? 92)
-    const note = feedback[assignmentId] ?? 'Great submission—well structured and thorough.'
-    const res = await instructorService.gradeAssignment({
-      assignmentId,
-      marksAwarded: score,
-      instructorFeedback: note,
-    })
-    setAssignments((prev) => prev.map((a) => (a.id === assignmentId ? res.data : a)))
-    setNotice(`Saved grade (${score}/100) for "${res.data.title}".`)
-  }
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-primary">Evaluation</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Assignment Grading Queue
-        </h1>
-      </div>
-
-      {notice ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800">
-          <CheckCircle2 className="size-4" /> {notice}
-        </div>
-      ) : null}
-
-      <div className="space-y-4">
-        {assignments.map((task) => (
-          <Card key={task.id} className="p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge variant="secondary">{task.courseTitle}</Badge>
-              <StatusBadge status={task.status} />
-            </div>
-            <h2 className="mt-2.5 text-lg font-bold text-foreground">{task.title}</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {task.submittedFileName
-                ? `Submitted file: ${task.submittedFileName} (${task.submittedAt})`
-                : 'Awaiting student submission'}
-            </p>
-
-            <div className="mt-4 grid gap-3 rounded-xl bg-muted/40 p-4 md:grid-cols-12">
-              <Input
-                type="number"
-                min={0}
-                max={task.maxMarks}
-                placeholder={`Marks / ${task.maxMarks}`}
-                value={marks[task.id] ?? (task.marksAwarded ? String(task.marksAwarded) : '')}
-                onChange={(e) => setMarks((p) => ({ ...p, [task.id]: e.target.value }))}
-                className="h-10 md:col-span-3"
-              />
-              <Input
-                placeholder="Instructor feedback…"
-                value={feedback[task.id] ?? task.instructorFeedback ?? ''}
-                onChange={(e) => setFeedback((p) => ({ ...p, [task.id]: e.target.value }))}
-                className="h-10 md:col-span-6"
-              />
-              <button
-                type="button"
-                onClick={() => gradeTask(task.id)}
-                className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90 md:col-span-3"
-              >
-                {task.status === 'Graded' ? 'Update Grade' : 'Publish Grade'}
-              </button>
-            </div>
-          </Card>
-        ))}
       </div>
     </div>
   )

@@ -1,14 +1,14 @@
 import { apiClient } from '../client'
-import { API_ENDPOINTS } from '../config'
+import { API_BASE_URL, API_ENDPOINTS } from '../config'
 import type {
   AppNotification,
   Assessment,
   AssessmentAttempt,
-  Assignment,
   Certificate,
   Course,
   CourseEnrollment,
   OnlineClass,
+  StudentAssignmentItem,
   StudentDashboardSummary,
   StudentProfile,
 } from '../types'
@@ -60,17 +60,41 @@ export const studentService = {
     ),
 
   getAssignments: () =>
-    apiClient.get<Assignment[]>(API_ENDPOINTS.student.assignments),
+    apiClient.get<StudentAssignmentItem[]>(API_ENDPOINTS.student.assignments),
 
-  submitAssignment: (payload: {
+  submitAssignment: async (payload: {
     assignmentId: string
-    fileName: string
+    file?: File
+    fileName?: string
     note?: string
-  }) =>
-    apiClient.post<{ assignment: Assignment }>(
+  }): Promise<{ data: { assignment: StudentAssignmentItem }; mode: 'mock' | 'production' }> => {
+    if (payload.file) {
+      const formData = new FormData()
+      formData.append('assignmentId', payload.assignmentId)
+      formData.append('file', payload.file)
+      if (payload.note) formData.append('note', payload.note)
+
+      const url = `${API_BASE_URL}${API_ENDPOINTS.student.submitAssignment}`
+      const response = await fetch(url, {
+        method: 'POST',
+        body: formData,
+        cache: 'no-store',
+      })
+      const json = await response.json().catch(() => null)
+      if (!response.ok) {
+        const message =
+          (json && typeof json.error === 'string' && json.error) ||
+          `Upload failed with status ${response.status}`
+        throw new Error(message)
+      }
+      return json
+    }
+
+    return apiClient.post<{ assignment: StudentAssignmentItem }>(
       API_ENDPOINTS.student.submitAssignment,
       payload,
-    ),
+    )
+  },
 
   getClasses: () =>
     apiClient.get<OnlineClass[]>(API_ENDPOINTS.student.classes),

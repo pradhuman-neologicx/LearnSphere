@@ -31,10 +31,64 @@ export async function POST(
     if (!body || typeof body.email !== 'string' || typeof body.password !== 'string') {
       return NextResponse.json({ error: 'Email and password are required.' }, { status: 400 })
     }
-    const role = (['student', 'instructor', 'admin'].includes(body.role)
+    const email = body.email.trim().toLowerCase()
+    const db = getMockDb()
+
+    // Admin login: distinguish Super Admin vs Institution Admin
+    if (body.role === 'admin' || body.role === 'super_admin' || email === 'admin@learnsphere.edu') {
+      if (email === 'admin@learnsphere.edu' || email === 'superadmin@learnsphere.edu') {
+        const user = setCurrentRoleUser('super_admin', email, 'Super Admin')
+        const response = NextResponse.json({
+          data: { user, token: 'mock-jwt-super_admin-token' },
+          mode: 'mock',
+        })
+        response.cookies.set(ROLE_COOKIE, 'super_admin', {
+          path: '/',
+          httpOnly: true,
+          sameSite: 'lax',
+          maxAge: 60 * 60 * 24,
+        })
+        return response
+      }
+
+      const matchedAdmin = db.adminUsers.find(
+        (u) => u.role === 'admin' && u.email.trim().toLowerCase() === email,
+      )
+      if (!matchedAdmin) {
+        return NextResponse.json(
+          { error: 'No administrator account found for this email address.' },
+          { status: 401 },
+        )
+      }
+      if (matchedAdmin.status !== 'Active') {
+        return NextResponse.json(
+          { error: 'This institution admin account is currently inactive.' },
+          { status: 403 },
+        )
+      }
+      const user = setCurrentRoleUser(
+        'admin',
+        matchedAdmin.email,
+        matchedAdmin.name,
+        matchedAdmin.institutionId,
+      )
+      const response = NextResponse.json({
+        data: { user, token: 'mock-jwt-admin-token' },
+        mode: 'mock',
+      })
+      response.cookies.set(ROLE_COOKIE, 'admin', {
+        path: '/',
+        httpOnly: true,
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24,
+      })
+      return response
+    }
+
+    const role = (['student', 'instructor'].includes(body.role)
       ? body.role
       : 'student') as UserRole
-    const user = setCurrentRoleUser(role, body.email)
+    const user = setCurrentRoleUser(role, email)
     const response = NextResponse.json({
       data: { user, token: `mock-jwt-${role}-token` },
       mode: 'mock',
@@ -57,7 +111,7 @@ export async function POST(
     ) {
       return NextResponse.json({ error: 'Name, email, and password are required.' }, { status: 400 })
     }
-    if (body.role === 'admin') {
+    if (body.role === 'admin' || body.role === 'super_admin') {
       return NextResponse.json(
         {
           error:

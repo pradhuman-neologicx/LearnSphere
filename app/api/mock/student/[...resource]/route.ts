@@ -1,10 +1,16 @@
 import {
   enrollStudentInCourse,
   getMockDb,
+  getStudentAssessmentsData,
+  getStudentAssignments,
   getStudentDashboardData,
+  storeAssignmentFile,
   submitStudentAssessment,
+  submitStudentAssignment,
   updateStudentLessonProgress,
 } from '@/lib/mock/store'
+
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024 // 10 MB
 
 export async function GET(
   _request: Request,
@@ -43,13 +49,13 @@ export async function GET(
 
   if (path === 'assessments') {
     return Response.json({
-      data: { assessments: db.assessments, history: db.assessmentHistory },
+      data: getStudentAssessmentsData(),
       mode: 'mock',
     })
   }
 
   if (path === 'assignments') {
-    return Response.json({ data: db.assignments, mode: 'mock' })
+    return Response.json({ data: getStudentAssignments(), mode: 'mock' })
   }
 
   if (path === 'classes') {
@@ -77,6 +83,56 @@ export async function POST(
 ) {
   const { resource } = await params
   const path = resource.join('/')
+  const contentType = request.headers.get('content-type') || ''
+
+  if (path === 'assignments/submit' && contentType.includes('multipart/form-data')) {
+    const formData = await request.formData().catch(() => null)
+    if (!formData) {
+      return Response.json({ error: 'Invalid upload form data.' }, { status: 400 })
+    }
+    const assignmentId = String(formData.get('assignmentId') ?? '').trim()
+    const note = String(formData.get('note') ?? '')
+    const uploaded = formData.get('file')
+
+    if (!assignmentId) {
+      return Response.json({ error: 'assignmentId is required.' }, { status: 400 })
+    }
+    if (!(uploaded instanceof File) || uploaded.size === 0) {
+      return Response.json({ error: 'Please select a valid document file to upload.' }, { status: 400 })
+    }
+    if (uploaded.size > MAX_UPLOAD_BYTES) {
+      return Response.json(
+        { error: 'File is too large. Please upload a file up to 10 MB.' },
+        { status: 400 },
+      )
+    }
+
+    const bytes = new Uint8Array(await uploaded.arrayBuffer())
+    const savedFile = storeAssignmentFile({
+      fileName: uploaded.name,
+      mimeType: uploaded.type || 'application/octet-stream',
+      data: bytes,
+    })
+
+    const updated = submitStudentAssignment({
+      assignmentId,
+      fileName: savedFile.fileName,
+      fileId: savedFile.id,
+      fileSize: savedFile.sizeBytes,
+      fileType: savedFile.mimeType,
+      note,
+    })
+
+    if (!updated) {
+      return Response.json(
+        { error: 'Assignment not found or not assigned to your account.' },
+        { status: 404 },
+      )
+    }
+
+    return Response.json({ data: { assignment: updated }, mode: 'mock' })
+  }
+
   const body = await request.json().catch(() => null)
   const db = getMockDb()
 
@@ -121,15 +177,18 @@ export async function POST(
     if (!body || typeof body.assignmentId !== 'string' || typeof body.fileName !== 'string') {
       return Response.json({ error: 'assignmentId and fileName are required' }, { status: 400 })
     }
-    const assignment = db.assignments.find((a) => a.id === body.assignmentId)
-    if (!assignment) {
-      return Response.json({ error: 'Assignment not found' }, { status: 404 })
+    const updated = submitStudentAssignment({
+      assignmentId: body.assignmentId,
+      fileName: body.fileName,
+      note: typeof body.note === 'string' ? body.note : undefined,
+    })
+    if (!updated) {
+      return Response.json(
+        { error: 'Assignment not found or not assigned to your account.' },
+        { status: 404 },
+      )
     }
-    assignment.status = 'Submitted'
-    assignment.submittedFileName = body.fileName
-    assignment.submittedAt = 'Just now'
-    assignment.submissionNote = typeof body.note === 'string' ? body.note : undefined
-    return Response.json({ data: { assignment }, mode: 'mock' })
+    return Response.json({ data: { assignment: updated }, mode: 'mock' })
   }
 
   if (path === 'profile/password') {

@@ -1,4 +1,4 @@
-export type UserRole = 'student' | 'instructor' | 'admin'
+export type UserRole = 'student' | 'instructor' | 'admin' | 'super_admin'
 
 export type CourseLevel = string
 
@@ -67,6 +67,8 @@ export type Course = {
   title: string
   subtitle: string
   category: string
+  institutionId?: string
+  institutionName?: string
   instructorId: string
   instructor: string
   instructorTitle: string
@@ -115,6 +117,9 @@ export type Assessment = {
   description: string
   durationMinutes: number
   passingScore: number
+  assignedBy: string
+  createdAt: string
+  assignedStudentIds: string[]
   questions: QuizQuestion[]
 }
 
@@ -123,6 +128,9 @@ export type AssessmentAttempt = {
   assessmentId: string
   assessmentTitle: string
   courseTitle: string
+  studentId: string
+  studentName: string
+  studentEmail: string
   submittedAt: string
   score: number
   totalPoints: number
@@ -133,6 +141,24 @@ export type AssessmentAttempt = {
 
 export type AssignmentStatus = 'Pending' | 'Submitted' | 'Graded'
 
+export type AssignmentSubmission = {
+  id: string
+  assignmentId: string
+  studentId: string
+  studentName: string
+  studentEmail: string
+  status: AssignmentStatus
+  submittedFileId?: string
+  submittedFileName?: string
+  submittedFileSize?: number
+  submittedFileType?: string
+  submittedAt?: string
+  submissionNote?: string
+  marksAwarded?: number
+  instructorFeedback?: string
+  gradedAt?: string
+}
+
 export type Assignment = {
   id: string
   courseId: string
@@ -141,7 +167,12 @@ export type Assignment = {
   instructions: string
   dueDate: string
   maxMarks: number
+  assignedBy: string
+  createdAt: string
+  assignedStudentIds: string[]
   status: AssignmentStatus
+  submissions: AssignmentSubmission[]
+  // Optional legacy/summary fields for compact list views
   submittedFileName?: string
   submittedAt?: string
   submissionNote?: string
@@ -149,10 +180,35 @@ export type Assignment = {
   instructorFeedback?: string
 }
 
+export type StudentAssignmentItem = {
+  id: string
+  submissionId: string
+  courseId: string
+  courseTitle: string
+  title: string
+  instructions: string
+  dueDate: string
+  maxMarks: number
+  assignedBy: string
+  createdAt: string
+  status: AssignmentStatus
+  submittedFileId?: string
+  submittedFileName?: string
+  submittedFileSize?: number
+  submittedFileType?: string
+  submittedAt?: string
+  submissionNote?: string
+  marksAwarded?: number
+  instructorFeedback?: string
+  gradedAt?: string
+}
+
 export type OnlineClass = {
   id: string
   courseId: string
   courseTitle: string
+  institutionId?: string
+  institutionName?: string
   title: string
   instructor: string
   dateLabel: string
@@ -241,6 +297,17 @@ export type AuthUser = {
   email: string
   role: UserRole
   initials: string
+  institutionId?: string
+  institutionName?: string
+}
+
+export type AdminSessionContext = {
+  isSuperAdmin: boolean
+  role: 'super_admin' | 'admin'
+  roleLabel: 'Super Admin' | 'Admin'
+  user: AuthUser
+  institutionId?: string
+  institutionName?: string
 }
 
 export type StudentDashboardSummary = {
@@ -261,7 +328,7 @@ export type StudentDashboardSummary = {
     lastLessonTitle: string
   }>
   upcomingClasses: OnlineClass[]
-  pendingAssignments: Assignment[]
+  pendingAssignments: StudentAssignmentItem[]
   unreadNotificationsCount: number
 }
 
@@ -287,6 +354,7 @@ export type InstructorOverview = {
   classes: OnlineClass[]
   assignments: Assignment[]
   assessments: Assessment[]
+  assessmentHistory: AssessmentAttempt[]
   students: InstructorStudentRow[]
 }
 
@@ -297,8 +365,9 @@ export type AdminUserRow = {
   name: string
   email: string
   phone: string
-  role: 'student' | 'instructor'
+  role: 'student' | 'instructor' | 'admin'
   status: AdminUserStatus
+  institutionId?: string
   courseIds: string[]
   enrolledOrAssigned: number
   joinedAt: string
@@ -316,6 +385,7 @@ export type Institution = {
   location: string
   plan: 'Starter' | 'Institutional' | 'Enterprise'
   activeStudents: number
+  activeInstructors: number
   activeCourses: number
   status: InstitutionStatus
   joinedAt: string

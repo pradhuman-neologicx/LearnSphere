@@ -1,14 +1,14 @@
 import { AssessmentsClient } from '@/features/student/components/assessments-client'
-import { getMockDb } from '@/lib/mock/store'
+import { getStudentAssessmentsData } from '@/lib/mock/store'
 
 export const dynamic = 'force-dynamic'
 
 export default function StudentAssessmentsPage() {
-  const db = getMockDb()
+  const { assessments, history } = getStudentAssessmentsData()
   return (
     <AssessmentsClient
-      initialAssessments={db.assessments}
-      initialHistory={db.assessmentHistory}
+      initialAssessments={assessments}
+      initialHistory={history}
     />
   )
 }

@@ -110,9 +110,9 @@ export function PortalShell({
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       {/* Desktop Sidebar */}
       <aside className="hidden border-r border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:px-4 lg:py-5">
-        <div className="mb-6 flex items-center justify-between px-2">
+        <div className="mb-6 flex items-center justify-between gap-2 px-2">
           <BrandLogo href="/" size="sm" />
-          <Badge variant="outline" className="text-[11px]">
+          <Badge variant="outline" className="shrink-0 whitespace-nowrap text-[11px]">
             {portalLabel}
           </Badge>
         </div>
@@ -205,42 +205,6 @@ export function PortalShell({
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="hidden items-center gap-1 rounded-full border border-border bg-background p-1 md:flex">
-                <Link
-                  href="/student/dashboard"
-                  className={cn(
-                    'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
-                    pathname.startsWith('/student')
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  Student
-                </Link>
-                <Link
-                  href="/instructor"
-                  className={cn(
-                    'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
-                    pathname.startsWith('/instructor')
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  Instructor
-                </Link>
-                <Link
-                  href="/admin"
-                  className={cn(
-                    'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
-                    pathname.startsWith('/admin')
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  Admin
-                </Link>
-              </div>
-
               {notificationHref ? (
                 <Link
                   href={notificationHref}
