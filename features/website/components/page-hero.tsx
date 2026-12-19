@@ -6,7 +6,7 @@ export function PageHero({
   badge,
   title,
   description,
-  backgroundImage = "/images/page_hero.png",
+  backgroundImage = "/images/page_hero.svg",
   backgroundAlt = "LearnSphere learning workspace",
   actions,
   className,
