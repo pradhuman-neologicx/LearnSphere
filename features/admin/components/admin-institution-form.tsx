@@ -232,7 +232,7 @@ export function AdminInstitutionForm({
         />
 
         {formError ? (
-          <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+          <p className="rounded-xl border border-destructive-border bg-destructive-soft px-4 py-3 text-xs font-medium text-destructive-text">
             {formError}
           </p>
         ) : null}

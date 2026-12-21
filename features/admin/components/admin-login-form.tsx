@@ -107,23 +107,23 @@ export function AdminLoginForm() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-border bg-card shadow-sm lg:grid-cols-12">
             {/* Left Security Panel */}
-            <div className="flex flex-col justify-between bg-foreground p-7 text-white sm:p-9 lg:col-span-5">
+            <div className="flex flex-col justify-between bg-gradient-to-br from-abyss-royal via-abyss-deep to-abyss p-7 text-on-abyss sm:p-9 lg:col-span-5">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-accent">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-on-abyss/15 px-3 py-1 text-xs font-semibold text-accent">
                   <ShieldCheck className="size-3.5" /> Role-Based Admin Console
                 </span>
                 <h1 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">
                   LearnSphere Admin Portal
                 </h1>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                  Sign in as a <strong className="text-white">Super Admin</strong> for full
-                  platform governance, or as an <strong className="text-white">Admin</strong> to
+                <p className="mt-2.5 text-sm leading-relaxed text-on-abyss-muted">
+                  Sign in as a <strong className="text-on-abyss">Super Admin</strong> for full
+                  platform governance, or as an <strong className="text-on-abyss">Admin</strong> to
                   manage a single assigned institution.
                 </p>
               </div>
 
               <div className="mt-8 space-y-2.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-on-abyss-muted">
                   Quick Fill Demo Accounts
                 </p>
                 {DEMO_ACCOUNTS.map((acc) => {
@@ -136,8 +136,8 @@ export function AdminLoginForm() {
                       className={cn(
                         'w-full rounded-2xl border p-3.5 text-left transition-colors',
                         active
-                          ? 'border-accent bg-white/10 text-white'
-                          : 'border-white/15 bg-white/5 text-slate-200 hover:bg-white/10',
+                          ? 'border-accent bg-on-abyss/15 text-on-abyss'
+                          : 'border-on-abyss-border bg-abyss/40 text-on-abyss/90 hover:bg-on-abyss/10',
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -160,7 +160,7 @@ export function AdminLoginForm() {
                           {acc.badge}
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-slate-300">{acc.hint}</p>
+                      <p className="mt-1 text-[11px] text-on-abyss-muted">{acc.hint}</p>
                       <p className="mt-1.5 font-mono text-[11px] text-accent">{acc.email}</p>
                     </button>
                   )
@@ -214,14 +214,14 @@ export function AdminLoginForm() {
                 </div>
 
                 {error ? (
-                  <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                  <p className="rounded-xl bg-destructive-soft px-3.5 py-2.5 text-xs font-medium text-destructive-text">
                     {error}
                   </p>
                 ) : null}
 
                 {success ? (
                   <p
-                    className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800"
+                    className="flex items-center gap-2 rounded-xl border border-success-border bg-success-soft px-3.5 py-2.5 text-xs font-semibold text-success-text"
                     role="status"
                   >
                     <CheckCircle2 className="size-4 shrink-0" /> {success}

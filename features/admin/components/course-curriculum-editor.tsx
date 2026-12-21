@@ -61,7 +61,7 @@ export function CourseCurriculumEditor({
                   type="button"
                   aria-label={`Remove module ${mIdx + 1}`}
                   onClick={() => onRemoveModule(mIdx)}
-                  className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-muted-foreground hover:text-red-600"
+                  className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-muted-foreground hover:text-destructive-text"
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -110,7 +110,7 @@ export function CourseCurriculumEditor({
                           type="button"
                           aria-label={`Remove lesson ${lIdx + 1}`}
                           onClick={() => onRemoveLesson(mIdx, lIdx)}
-                          className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-muted-foreground hover:text-red-600"
+                          className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-muted-foreground hover:text-destructive-text"
                         >
                           <Trash2 className="size-3.5" />
                         </button>
@@ -208,7 +208,7 @@ export function CourseCurriculumEditor({
                               type="button"
                               aria-label={`Remove ${res.title}`}
                               onClick={() => onRemoveResource(mIdx, lIdx, res.id)}
-                              className="text-muted-foreground hover:text-red-600"
+                              className="text-muted-foreground hover:text-destructive-text"
                             >
                               <X className="size-3" />
                             </button>

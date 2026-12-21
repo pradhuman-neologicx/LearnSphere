@@ -100,8 +100,8 @@ export function AdminMasterModals({
                   className={cn(
                     'inline-flex h-9 items-center rounded-full border px-4 text-xs font-semibold',
                     viewingItem.status === 'Active'
-                      ? 'border-red-200 bg-red-50 text-red-700'
-                      : 'border-emerald-200 bg-emerald-50 text-emerald-700',
+                      ? 'border-destructive-border bg-destructive-soft text-destructive-text'
+                      : 'border-success-border bg-success-soft text-success-text',
                   )}
                 >
                   {viewingItem.status === 'Active' ? 'Set Inactive' : 'Set Active'}
@@ -172,7 +172,7 @@ export function AdminMasterModals({
             </div>
 
             {formError ? (
-              <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+              <p className="rounded-xl bg-destructive-soft px-3.5 py-2.5 text-xs font-medium text-destructive-text">
                 {formError}
               </p>
             ) : null}

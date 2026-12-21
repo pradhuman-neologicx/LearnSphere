@@ -68,7 +68,7 @@ export function AdminAssessmentDetail({
             disabled={deleting}
             onClick={() => void handleDelete()}
             aria-label="Delete assessment"
-            className="grid size-9 place-items-center rounded-full border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50"
+            className="grid size-9 place-items-center rounded-full border border-destructive-border bg-destructive-soft text-destructive-text hover:bg-destructive-soft disabled:opacity-50"
           >
             <Trash2 className="size-4" />
           </button>
@@ -126,7 +126,7 @@ export function AdminAssessmentDetail({
                       key={optIdx}
                       className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
                         correct
-                          ? 'border-emerald-300 bg-emerald-50 font-semibold text-emerald-800'
+                          ? 'border-success-border bg-success-soft font-semibold text-success-text'
                           : 'border-border bg-card text-muted-foreground'
                       }`}
                     >

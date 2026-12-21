@@ -65,7 +65,7 @@ export function CurriculumSidebar({
                     >
                       <span className="mt-0.5 shrink-0">
                         {isDone ? (
-                          <CheckCircle2 className="size-4 text-emerald-600" />
+                          <CheckCircle2 className="size-4 text-success-text" />
                         ) : item.type === 'video' ? (
                           <CirclePlay className="size-4 text-primary" />
                         ) : (

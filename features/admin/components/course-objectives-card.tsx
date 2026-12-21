@@ -46,7 +46,7 @@ export function CourseObjectivesCard({
                 type="button"
                 aria-label={`Remove objective ${idx + 1}`}
                 onClick={() => onRemoveObjective(idx)}
-                className="grid size-10 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground hover:text-red-600"
+                className="grid size-10 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground hover:text-destructive-text"
               >
                 <Trash2 className="size-4" />
               </button>

@@ -48,19 +48,19 @@ export function CertificatesClient({
           {certificates.map((cert) => (
             <Card key={cert.id} className="overflow-hidden border-primary/25">
               {/* Visual Certificate Frame */}
-              <div className="border-b border-border bg-gradient-to-br from-foreground to-slate-900 p-6 text-white">
+              <div className="border-b border-on-abyss-border bg-gradient-to-br from-abyss-royal via-abyss-deep to-abyss p-6 text-on-abyss">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
                     <Award className="size-4" /> LearnSphere Verified Credential
                   </span>
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px]">
+                  <span className="rounded-full bg-on-abyss/15 px-2.5 py-0.5 font-mono text-[11px] text-on-abyss">
                     {cert.certificateNumber}
                   </span>
                 </div>
-                <p className="mt-5 text-xs text-slate-300">Awarded to</p>
+                <p className="mt-5 text-xs text-on-abyss-muted">Awarded to</p>
                 <h2 className="text-2xl font-bold tracking-tight">{cert.studentName}</h2>
-                <p className="mt-3 text-xs text-slate-300">For completing</p>
-                <p className="text-lg font-semibold text-white">{cert.courseTitle}</p>
+                <p className="mt-3 text-xs text-on-abyss-muted">For completing</p>
+                <p className="text-lg font-semibold text-on-abyss">{cert.courseTitle}</p>
               </div>
 
               <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">

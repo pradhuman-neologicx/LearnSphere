@@ -61,7 +61,7 @@ export function AdminCertificateDetail({ certificate }: { certificate: Certifica
           >
             {downloaded ? (
               <>
-                <CheckCircle2 className="size-3.5 text-emerald-600" /> PDF Downloaded
+                <CheckCircle2 className="size-3.5 text-success-text" /> PDF Downloaded
               </>
             ) : (
               <>
@@ -80,7 +80,7 @@ export function AdminCertificateDetail({ certificate }: { certificate: Certifica
             disabled={deleting}
             onClick={() => void handleRevoke()}
             aria-label="Revoke certificate"
-            className="grid size-9 place-items-center rounded-full border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50"
+            className="grid size-9 place-items-center rounded-full border border-destructive-border bg-destructive-soft text-destructive-text hover:bg-destructive-soft disabled:opacity-50"
           >
             <Trash2 className="size-4" />
           </button>
@@ -89,20 +89,20 @@ export function AdminCertificateDetail({ certificate }: { certificate: Certifica
 
       {/* Full Verified Certificate Display */}
       <Card className="overflow-hidden border-primary/25">
-        <div className="bg-gradient-to-br from-foreground to-slate-900 p-8 text-white sm:p-10">
+        <div className="bg-gradient-to-br from-abyss-royal via-abyss-deep to-abyss p-8 text-on-abyss sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
               <Award className="size-4" /> LearnSphere Verified Credential
             </span>
-            <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs">
+            <span className="rounded-full bg-on-abyss/15 px-3 py-1 font-mono text-xs text-on-abyss">
               {certificate.certificateNumber}
             </span>
           </div>
-          <p className="mt-8 text-sm text-slate-300">Awarded to</p>
+          <p className="mt-8 text-sm text-on-abyss-muted">Awarded to</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
             {certificate.studentName}
           </h1>
-          <p className="mt-5 text-sm text-slate-300">
+          <p className="mt-5 text-sm text-on-abyss-muted">
             For successfully completing the programme
           </p>
           <p className="mt-1 text-xl font-semibold sm:text-2xl">

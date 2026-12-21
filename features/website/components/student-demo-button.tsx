@@ -56,7 +56,7 @@ export function StudentDemoButton({
         open={open}
         onClose={() => setOpen(false)}
         ariaLabelledBy="student-demo-title"
-        className="max-w-4xl backdrop:bg-[#071d49]/75 backdrop:backdrop-blur-sm"
+        className="max-w-4xl backdrop:bg-abyss/75 backdrop:backdrop-blur-sm"
       >
           <div className="relative w-full overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
             {/* Header */}
@@ -85,8 +85,8 @@ export function StudentDemoButton({
             </div>
 
             {/* Video Player */}
-            <div className="bg-[#071d49] p-2 sm:p-3">
-              <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#071d49]">
+            <div className="bg-abyss p-2 sm:p-3">
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-abyss">
                 <video
                   ref={videoRef}
                   src="/videos/student-demo.mp4"

@@ -124,7 +124,7 @@ export function AdminAssignmentDetail({
             disabled={deleting}
             onClick={() => void handleDelete()}
             aria-label="Delete assignment"
-            className="grid size-9 place-items-center rounded-full border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50"
+            className="grid size-9 place-items-center rounded-full border border-destructive-border bg-destructive-soft text-destructive-text hover:bg-destructive-soft disabled:opacity-50"
           >
             <Trash2 className="size-4" />
           </button>
@@ -135,8 +135,8 @@ export function AdminAssignmentDetail({
         <div
           className={`flex items-center gap-2 rounded-2xl border px-4 py-3 text-xs font-semibold ${
             notice.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-red-200 bg-red-50 text-red-700'
+              ? 'border-success-border bg-success-soft text-success-text'
+              : 'border-destructive-border bg-destructive-soft text-destructive-text'
           }`}
           role="status"
         >

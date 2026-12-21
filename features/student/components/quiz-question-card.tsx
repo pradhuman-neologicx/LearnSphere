@@ -54,9 +54,9 @@ export function QuizQuestionCard({
               className={cn(
                 'flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left text-sm transition-colors',
                 showCorrect
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                  ? 'border-success-border bg-success-soft text-success-text'
                   : showWrong
-                    ? 'border-red-300 bg-red-50 text-red-900'
+                    ? 'border-destructive-border bg-destructive-soft text-destructive-text'
                     : selected
                       ? 'border-primary bg-primary/5 font-semibold text-primary'
                       : 'border-border bg-card hover:bg-muted/60',
@@ -64,9 +64,9 @@ export function QuizQuestionCard({
             >
               <span>{option}</span>
               {showCorrect ? (
-                <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                <CheckCircle2 className="size-4 shrink-0 text-success-text" />
               ) : null}
-              {showWrong ? <XCircle className="size-4 shrink-0 text-red-600" /> : null}
+              {showWrong ? <XCircle className="size-4 shrink-0 text-destructive-text" /> : null}
             </button>
           )
         })}
@@ -76,7 +76,7 @@ export function QuizQuestionCard({
         <p
           className={cn(
             'mt-3 rounded-xl px-3.5 py-2.5 text-xs',
-            isCorrect ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900',
+            isCorrect ? 'bg-success-soft text-success-text' : 'bg-warning-soft text-warning-text',
           )}
         >
           <strong>Feedback:</strong> {question.explanation}

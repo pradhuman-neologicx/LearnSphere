@@ -56,14 +56,14 @@ export function AdminMastersTable({
                       className={cn(
                         'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-colors disabled:opacity-50',
                         isActive
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                          : 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100',
+                          ? 'border-success-border bg-success-soft text-success-text hover:bg-success-soft'
+                          : 'border-destructive-border bg-destructive-soft text-destructive-text hover:bg-destructive-soft',
                       )}
                     >
                       <span
                         className={cn(
                           'size-2 rounded-full',
-                          isActive ? 'bg-emerald-600' : 'bg-red-600',
+                          isActive ? 'bg-success' : 'bg-destructive',
                         )}
                       />
                       {busy ? 'Updating…' : item.status}

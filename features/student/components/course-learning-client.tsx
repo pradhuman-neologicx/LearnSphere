@@ -240,14 +240,14 @@ export function CourseLearningClient({
       </div>
 
       {notice ? (
-        <Card className="flex flex-wrap items-center justify-between gap-3 border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-success-border bg-success-soft p-4 text-success-text">
           <div className="flex items-center gap-2.5 text-sm font-semibold">
-            <Award className="size-5 shrink-0 text-emerald-700" />
+            <Award className="size-5 shrink-0 text-success-text" />
             <span>{notice}</span>
           </div>
           <Link
             href="/student/certificates"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-700 px-4 text-xs font-semibold text-white"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-success px-4 text-xs font-semibold text-white"
           >
             View &amp; Download Certificate <ArrowRight className="size-3.5" />
           </Link>

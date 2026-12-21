@@ -60,8 +60,8 @@ export function AdminUserDetail({
             className={cn(
               'inline-flex h-9 items-center rounded-full border px-4 text-xs font-semibold transition-colors disabled:opacity-50',
               user.status === 'Active'
-                ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+                ? 'border-destructive-border bg-destructive-soft text-destructive-text hover:bg-destructive-soft'
+                : 'border-success-border bg-success-soft text-success-text hover:bg-success-soft',
             )}
           >
             {busy
@@ -82,7 +82,7 @@ export function AdminUserDetail({
 
       {notice ? (
         <div
-          className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
+          className="flex items-center gap-2 rounded-2xl border border-success-border bg-success-soft px-4 py-3 text-xs font-semibold text-success-text"
           role="status"
         >
           <CheckCircle2 className="size-4 shrink-0" />

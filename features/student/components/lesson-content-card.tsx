@@ -40,7 +40,7 @@ export function LessonContentCard({
           className={cn(
             'inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-5 text-xs font-semibold transition-colors',
             isCompleted
-              ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+              ? 'border border-success-border bg-success-soft text-success-text'
               : 'bg-primary text-primary-foreground hover:bg-primary/90',
           )}
         >

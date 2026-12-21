@@ -203,14 +203,14 @@ export function AuthForm({
                 <AuthFields mode={mode} effectiveRole={effectiveRole} />
 
                 {error ? (
-                  <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                  <p className="rounded-xl bg-destructive-soft px-3.5 py-2.5 text-xs font-medium text-destructive-text">
                     {error}
                   </p>
                 ) : null}
 
                 {statusMessage ? (
                   <div
-                    className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900"
+                    className="space-y-2 rounded-xl border border-success-border bg-success-soft p-3.5 text-xs text-success-text"
                     role="status"
                   >
                     <div className="flex items-center gap-2 font-semibold">
@@ -221,7 +221,7 @@ export function AuthForm({
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <span>
                           Demo reset code:{' '}
-                          <code className="rounded bg-white px-1.5 py-0.5 font-mono font-bold">
+                          <code className="rounded bg-card px-1.5 py-0.5 font-mono font-bold text-foreground">
                             {resetPreviewToken}
                           </code>
                         </span>

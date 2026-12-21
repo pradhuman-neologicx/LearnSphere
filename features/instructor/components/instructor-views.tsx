@@ -416,13 +416,13 @@ export function InstructorClassesClient({
             </div>
 
             {error ? (
-              <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
+              <p className="rounded-xl border border-destructive-border bg-destructive-soft p-3 text-xs font-semibold text-destructive-text">
                 {error}
               </p>
             ) : null}
 
             {notice ? (
-              <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+              <p className="flex items-center gap-2 rounded-xl border border-success-border bg-success-soft p-3 text-xs font-semibold text-success-text">
                 <CheckCircle2 className="size-4 shrink-0" />
                 {notice}
               </p>

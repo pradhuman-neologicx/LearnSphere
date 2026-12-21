@@ -156,7 +156,7 @@ export function PortalShell({
           <button
             type="button"
             aria-label="Close navigation"
-            className="fixed inset-0 bg-foreground/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-abyss/70 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-card p-5 shadow-xl">

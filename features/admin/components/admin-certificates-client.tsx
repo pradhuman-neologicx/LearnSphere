@@ -129,23 +129,23 @@ export function AdminCertificatesClient({
         <div className="grid gap-5 lg:grid-cols-2">
           {filtered.map((cert) => (
             <Card key={cert.id} className="overflow-hidden border-primary/20">
-              <div className="border-b border-border bg-gradient-to-br from-foreground to-slate-900 p-5 text-white">
+              <div className="border-b border-on-abyss-border bg-gradient-to-br from-abyss-royal via-abyss-deep to-abyss p-5 text-on-abyss">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
                     <Award className="size-3.5" /> LearnSphere Verified
                   </span>
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px]">
+                  <span className="rounded-full bg-on-abyss/15 px-2.5 py-0.5 font-mono text-[11px] text-on-abyss">
                     {cert.certificateNumber}
                   </span>
                 </div>
-                <p className="mt-4 text-xs text-slate-300">Awarded to</p>
+                <p className="mt-4 text-xs text-on-abyss-muted">Awarded to</p>
                 <Link
                   href={`/admin/certificates/${cert.id}`}
                   className="text-xl font-bold hover:underline"
                 >
                   {cert.studentName}
                 </Link>
-                <p className="mt-1 text-sm text-slate-200">{cert.courseTitle}</p>
+                <p className="mt-1 text-sm text-on-abyss/85">{cert.courseTitle}</p>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="space-y-1 text-xs text-muted-foreground">

@@ -205,19 +205,19 @@ export function StudentDashboardClient({
 
         {/* Right Column: Streak + Upcoming Classes */}
         <div className="space-y-6 lg:col-span-5">
-          <div className="rounded-2xl bg-foreground p-6 text-card shadow-xs">
+          <div className="rounded-2xl border border-on-abyss-border bg-gradient-to-br from-abyss-royal via-abyss-deep to-abyss p-6 text-on-abyss shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <span className="text-xs font-semibold uppercase tracking-wider text-on-abyss-muted">
                 Weekly Rhythm
               </span>
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
+              <span className="rounded-full bg-on-abyss/15 px-2.5 py-0.5 text-xs font-semibold text-accent">
                 Best: {data.profile.bestStreakDays} days
               </span>
             </div>
             <p className="mt-3 text-4xl font-bold tracking-tight">
               {data.profile.streakDays} Days
             </p>
-            <p className="mt-1 text-xs text-slate-300">
+            <p className="mt-1 text-xs text-on-abyss-muted">
               Consistent short sessions help concepts stick twice as fast.
             </p>
             <div className="mt-5 grid grid-cols-7 gap-2 text-center text-[11px]">
@@ -229,12 +229,12 @@ export function StudentDashboardClient({
                       className={`grid size-8 place-items-center rounded-full border text-xs font-bold ${
                         active
                           ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-white/20 text-slate-400'
+                          : 'border-on-abyss-border text-on-abyss-muted'
                       }`}
                     >
                       {active ? '✓' : ''}
                     </span>
-                    <span className="text-slate-300">{day}</span>
+                    <span className="text-on-abyss-muted">{day}</span>
                   </div>
                 )
               })}

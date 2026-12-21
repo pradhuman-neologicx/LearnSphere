@@ -118,7 +118,7 @@ export function DatePicker({
 
       {open ? (
         <div
-          className="absolute left-0 top-[calc(100%+6px)] z-50 w-72 rounded-2xl border border-border bg-card p-3.5 shadow-xl ring-1 ring-[#071d49]/5"
+          className="absolute left-0 top-[calc(100%+6px)] z-50 w-72 rounded-2xl border border-border bg-card p-3.5 shadow-xl ring-1 ring-abyss-glow/15"
           role="region"
           aria-label="Choose date"
         >

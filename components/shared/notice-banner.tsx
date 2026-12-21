@@ -17,8 +17,8 @@ export function NoticeBanner({
     <div
       className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-xs font-semibold ${
         notice.type === 'success'
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-          : 'border-red-200 bg-red-50 text-red-700'
+          ? 'border-success-border bg-success-soft text-success-text'
+          : 'border-destructive-border bg-destructive-soft text-destructive-text'
       }`}
       role="status"
     >

@@ -186,7 +186,7 @@ function SubmissionBody({
   if (sub.status === 'Pending') {
     return (
       <div className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-border bg-muted/35 px-4 py-3 text-xs text-muted-foreground">
-        <Clock className="size-4 shrink-0 text-amber-600" />
+        <Clock className="size-4 shrink-0 text-warning-text" />
         <span>
           Awaiting student document upload. Grading will unlock automatically once{' '}
           <strong className="text-foreground">{sub.studentName}</strong> submits their file.
@@ -200,18 +200,18 @@ function SubmissionBody({
       <SubmissionFileCard sub={sub} />
 
       {sub.submissionNote ? (
-        <div className="rounded-xl border border-blue-100 bg-blue-50/50 px-3.5 py-2.5 text-xs text-foreground">
+        <div className="rounded-xl border border-info-border bg-info-soft px-3.5 py-2.5 text-xs text-foreground">
           <span className="font-semibold text-primary">Student note: </span>
           {sub.submissionNote}
         </div>
       ) : null}
 
       {sub.status === 'Graded' && !isEditing ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-900">
+        <div className="rounded-xl border border-success-border bg-success-soft p-3.5 text-xs text-success-text">
           <p className="font-bold">Published Feedback</p>
           <p className="mt-1 leading-relaxed">{sub.instructorFeedback}</p>
           {sub.gradedAt ? (
-            <p className="mt-1.5 text-[11px] text-emerald-800">
+            <p className="mt-1.5 text-[11px] text-success-text">
               Published on {sub.gradedAt}
             </p>
           ) : null}
@@ -310,7 +310,7 @@ export function InstructorAssignmentCard({
               disabled={deleting}
               onClick={() => onDelete(task)}
               title="Delete assignment"
-              className="rounded-lg border border-border bg-card p-2 text-muted-foreground transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+              className="rounded-lg border border-border bg-card p-2 text-muted-foreground transition hover:border-destructive-border hover:bg-destructive-soft hover:text-destructive-text disabled:opacity-50"
             >
               <Trash2 className="size-4" />
             </button>
@@ -344,7 +344,7 @@ export function InstructorAssignmentCard({
 
                 {sub.status === 'Graded' && percentage !== null ? (
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white">
+                    <span className="rounded-full bg-success px-3 py-1 text-xs font-bold text-white">
                       {sub.marksAwarded} / {task.maxMarks} ({percentage}%)
                     </span>
                     <button

@@ -91,7 +91,7 @@ export default function AboutPage() {
             </Card>
 
             <Card className="p-7">
-              <span className="grid size-11 place-items-center rounded-xl bg-accent/15 text-amber-800">
+              <span className="grid size-11 place-items-center rounded-xl bg-accent/15 text-warning-text">
                 <Layers className="size-5" />
               </span>
               <h2 className="mt-4 text-xl font-bold text-foreground">
@@ -193,12 +193,12 @@ export default function AboutPage() {
 
       <section className="py-8 pb-16">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <Card className="flex flex-col items-start justify-between gap-5 bg-foreground p-7 text-card sm:flex-row sm:items-center sm:p-10">
+          <Card className="flex flex-col items-start justify-between gap-5 border-abyss-royal bg-gradient-to-br from-abyss-deep to-abyss p-7 text-on-abyss sm:flex-row sm:items-center sm:p-10">
             <div>
               <h2 className="text-2xl font-bold tracking-tight">
                 Explore the catalog or try the student workspace
               </h2>
-              <p className="mt-1 text-sm text-slate-300">
+              <p className="mt-1 text-sm text-on-abyss-muted">
                 Experience how LearnSphere brings courses, quizzes, and live
                 classes together.
               </p>
@@ -206,13 +206,13 @@ export default function AboutPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/courses"
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
               >
                 Browse Courses <ArrowRight className="size-4" />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex h-11 items-center rounded-full border border-white/25 px-5 text-sm font-semibold text-white hover:bg-white/10"
+                className="inline-flex h-11 items-center rounded-full border border-on-abyss-border px-5 text-sm font-semibold text-on-abyss hover:bg-on-abyss/10"
               >
                 Contact Team
               </Link>

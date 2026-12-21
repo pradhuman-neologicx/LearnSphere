@@ -30,9 +30,9 @@ function QuizTimerBadge({ secondsLeft }: { secondsLeft: number }) {
       className={cn(
         'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-bold tabular-nums',
         isTimeUp
-          ? 'border-red-300 bg-red-50 text-red-700'
+          ? 'border-destructive-border bg-destructive-soft text-destructive-text'
           : isTimeLow
-            ? 'border-amber-300 bg-amber-50 text-amber-800'
+            ? 'border-warning-border bg-warning-soft text-warning-text'
             : 'border-border bg-card text-foreground',
       )}
     >
@@ -56,8 +56,8 @@ function QuizResultBanner({
       className={cn(
         'p-6',
         result.passed
-          ? 'border-emerald-200 bg-emerald-50/70'
-          : 'border-amber-200 bg-amber-50/70',
+          ? 'border-success-border bg-success-soft'
+          : 'border-warning-border bg-warning-soft',
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -162,7 +162,7 @@ export function ActiveQuizView({
       )}
 
       {submitError ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-700">
+        <div className="flex items-center gap-2 rounded-2xl border border-destructive-border bg-destructive-soft p-4 text-xs font-semibold text-destructive-text">
           <AlertCircle className="size-4 shrink-0" />
           <span>{submitError}</span>
         </div>

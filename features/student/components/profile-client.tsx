@@ -7,7 +7,13 @@ import { Input, Textarea } from '@/components/ui/input'
 import { studentService } from '@/lib/api/services'
 import type { StudentProfile } from '@/lib/api/types'
 
-const AVATAR_COLORS = ['#087ce0', '#071d49', '#059669', '#d97706', '#7c3aed']
+const AVATAR_COLORS = [
+  'var(--avatar-1)',
+  'var(--avatar-2)',
+  'var(--avatar-3)',
+  'var(--avatar-4)',
+  'var(--avatar-5)',
+]
 
 export function ProfileClient({ initialProfile }: { initialProfile: StudentProfile }) {
   const [profile, setProfile] = useState(initialProfile)
@@ -214,7 +220,7 @@ export function ProfileClient({ initialProfile }: { initialProfile: StudentProfi
 
             {profileMessage ? (
               <p
-                className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800"
+                className="flex items-center gap-2 rounded-xl bg-success-soft px-3.5 py-2.5 text-xs font-semibold text-success-text"
                 role="status"
               >
                 <CheckCircle2 className="size-4" /> {profileMessage}
@@ -264,12 +270,12 @@ export function ProfileClient({ initialProfile }: { initialProfile: StudentProfi
             </div>
 
             {passwordError ? (
-              <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+              <p className="rounded-xl bg-destructive-soft px-3.5 py-2.5 text-xs font-medium text-destructive-text">
                 {passwordError}
               </p>
             ) : null}
             {passwordMessage ? (
-              <p className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
+              <p className="rounded-xl bg-success-soft px-3.5 py-2.5 text-xs font-semibold text-success-text">
                 {passwordMessage}
               </p>
             ) : null}

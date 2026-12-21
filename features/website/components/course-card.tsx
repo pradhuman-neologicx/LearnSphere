@@ -1,9 +1,9 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import { Clock3, Star, Users } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Card } from '@/components/ui/card'
-import type { Course } from '@/lib/api/types'
+import Image from "next/image";
+import Link from "next/link";
+import { Clock3, Star, Users } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import type { Course } from "@/lib/api/types";
 
 export function CourseCard({ course }: { course: Course }) {
   return (
@@ -15,7 +15,7 @@ export function CourseCard({ course }: { course: Course }) {
             alt={course.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover transition-transform duration-300 "
           />
           <div className="absolute top-3 left-3 flex items-center gap-2">
             <span className="rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-xs">
@@ -23,7 +23,10 @@ export function CourseCard({ course }: { course: Course }) {
             </span>
           </div>
           <div className="absolute top-3 right-3">
-            <Badge variant={course.isFree ? 'success' : 'secondary'} className="shadow-xs">
+            <Badge
+              variant={course.isFree ? "success" : "secondary"}
+              className="shadow-xs"
+            >
               {course.priceLabel}
             </Badge>
           </div>
@@ -46,7 +49,8 @@ export function CourseCard({ course }: { course: Course }) {
 
           <div className="mt-auto pt-4">
             <p className="text-xs font-medium text-muted-foreground">
-              Instructor: <span className="text-foreground">{course.instructor}</span>
+              Instructor:{" "}
+              <span className="text-foreground">{course.instructor}</span>
             </p>
             <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs">
               <span className="inline-flex items-center gap-1 font-semibold text-foreground">
@@ -64,5 +68,5 @@ export function CourseCard({ course }: { course: Course }) {
         </div>
       </Card>
     </Link>
-  )
+  );
 }

@@ -228,7 +228,7 @@ export function CourseBasicInfoCard({
               className={cn(
                 'rounded-full px-4 py-1.5 text-xs font-semibold',
                 formState.isFree
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-success text-white'
                   : 'border border-border bg-card text-foreground',
               )}
             >

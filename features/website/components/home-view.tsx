@@ -243,7 +243,7 @@ export function WebsiteHomeView() {
       {/* Platform Features & Benefits */}
       <section className="py-12 sm:py-16">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-foreground p-7 text-card sm:p-12">
+          <div className="rounded-3xl border border-abyss-royal/40 bg-gradient-to-br from-abyss-deep to-abyss p-7 text-on-abyss sm:p-12">
             <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-accent">
@@ -267,13 +267,13 @@ export function WebsiteHomeView() {
                 return (
                   <div
                     key={feat.title}
-                    className="rounded-2xl border border-white/10 bg-white/5 p-5 transition-colors hover:bg-white/10"
+                    className="rounded-2xl border border-on-abyss-border bg-abyss-deep/50 p-5 transition-colors hover:bg-abyss-royal/40"
                   >
-                    <span className="grid size-10 place-items-center rounded-xl bg-primary/20 text-accent">
+                    <span className="grid size-10 place-items-center rounded-xl bg-primary/25 text-accent">
                       <Icon className="size-5" />
                     </span>
-                    <h3 className="mt-4 text-base font-semibold text-white">{feat.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+                    <h3 className="mt-4 text-base font-semibold text-on-abyss">{feat.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-on-abyss-muted">
                       {feat.description}
                     </p>
                   </div>

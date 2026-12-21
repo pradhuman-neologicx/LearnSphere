@@ -49,8 +49,8 @@ function AttemptAnswerBreakdown({
             key={q.id}
             className={`rounded-xl border p-3 text-xs ${
               isRight
-                ? 'border-emerald-200 bg-emerald-50/60'
-                : 'border-red-200 bg-red-50/60'
+                ? 'border-success-border bg-success-soft'
+                : 'border-destructive-border bg-destructive-soft'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
@@ -59,11 +59,11 @@ function AttemptAnswerBreakdown({
               </p>
               <span className="inline-flex shrink-0 items-center gap-1 font-bold">
                 {isRight ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-700">
+                  <span className="inline-flex items-center gap-1 text-success-text">
                     <CheckCircle2 className="size-3.5" /> +{q.points}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-red-700">
+                  <span className="inline-flex items-center gap-1 text-destructive-text">
                     <XCircle className="size-3.5" /> 0/{q.points}
                   </span>
                 )}
@@ -78,7 +78,7 @@ function AttemptAnswerBreakdown({
                 <>
                   {' '}
                   · Correct:{' '}
-                  <strong className="text-emerald-800">{q.options[q.correctIndex]}</strong>
+                  <strong className="text-success-text">{q.options[q.correctIndex]}</strong>
                 </>
               ) : null}
             </p>
@@ -190,7 +190,7 @@ export function InstructorAssessmentCard({
               type="button"
               disabled={deleting}
               onClick={() => onDelete(quiz)}
-              className="inline-flex h-9 items-center justify-center rounded-full border border-border bg-card px-3 text-muted-foreground hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+              className="inline-flex h-9 items-center justify-center rounded-full border border-border bg-card px-3 text-muted-foreground hover:border-destructive-border hover:bg-destructive-soft hover:text-destructive-text disabled:opacity-50"
               title="Delete assessment"
             >
               <Trash2 className="size-3.5" />
@@ -254,7 +254,7 @@ export function InstructorAssessmentCard({
                       <div className="flex items-center gap-2.5">
                         <span
                           className={`rounded-full px-3 py-1 text-xs font-bold text-white ${
-                            row.latest.passed ? 'bg-emerald-700' : 'bg-red-600'
+                            row.latest.passed ? 'bg-success' : 'bg-destructive'
                           }`}
                         >
                           {row.latest.score}/{row.latest.totalPoints} ({row.latest.percentage}%)

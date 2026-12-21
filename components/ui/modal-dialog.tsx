@@ -59,7 +59,7 @@ export function ModalDialog({
         onClose()
       }}
       className={cn(
-        'm-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-lg overflow-visible border-0 bg-transparent p-0 text-foreground outline-none backdrop:bg-foreground/45 backdrop:backdrop-blur-xs open:flex open:flex-col',
+        'm-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-lg overflow-visible border-0 bg-transparent p-0 text-foreground outline-none backdrop:bg-abyss/70 backdrop:backdrop-blur-xs open:flex open:flex-col',
         className,
       )}
     >

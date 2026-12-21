@@ -45,14 +45,14 @@ function FileActionLinks({
           href={previewUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-success-text hover:underline"
         >
           <ExternalLink className="size-3" /> Preview
         </a>
         <a
           href={downloadUrl}
           download={fileName}
-          className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-success-text hover:underline"
         >
           <Download className="size-3" /> Download
         </a>
@@ -95,45 +95,45 @@ function GradedSubmissionPanel({
       : null
 
   return (
-    <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/75 p-4 sm:p-5">
+    <div className="mt-5 rounded-2xl border border-success-border bg-success-soft p-4 sm:p-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2">
-          <span className="grid size-9 place-items-center rounded-xl bg-emerald-600 text-white">
+          <span className="grid size-9 place-items-center rounded-xl bg-success text-white">
             <Award className="size-5" />
           </span>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+            <p className="text-xs font-bold uppercase tracking-wider text-success-text">
               Result Published
             </p>
-            <p className="text-[11px] text-emerald-700">
+            <p className="text-[11px] text-success-text">
               Evaluated by {task.assignedBy}
               {task.gradedAt ? ` · ${task.gradedAt}` : ''}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-emerald-700 px-4 py-1.5 text-sm font-bold text-white">
+          <span className="rounded-full bg-success px-4 py-1.5 text-sm font-bold text-white">
             {task.marksAwarded} / {task.maxMarks}
           </span>
           {percentage !== null ? (
-            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200">
+            <span className="rounded-full bg-card px-2.5 py-1 text-xs font-bold text-success-text ring-1 ring-success-border">
               {percentage}%
             </span>
           ) : null}
         </div>
       </div>
 
-      <div className="mt-3 rounded-xl bg-white/80 p-3.5 ring-1 ring-emerald-200/80">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900">
+      <div className="mt-3 rounded-xl bg-card p-3.5 ring-1 ring-success-border">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-success-text">
           <MessageSquareText className="size-3.5" /> Instructor Feedback
         </span>
-        <p className="mt-1 text-xs leading-relaxed text-emerald-950">
+        <p className="mt-1 text-xs leading-relaxed text-success-text">
           {task.instructorFeedback}
         </p>
       </div>
 
       {task.submittedFileName ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-900">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-success-text">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <FileText className="size-3.5" />
             Submitted file: <strong className="font-mono">{task.submittedFileName}</strong>

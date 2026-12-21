@@ -61,7 +61,7 @@ export function AssessmentQuestionEditorCard({
             <button
               type="button"
               onClick={() => onRemove(q.key)}
-              className="rounded-lg p-1.5 text-muted-foreground hover:bg-red-50 hover:text-red-600"
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-destructive-soft hover:text-destructive-text"
               aria-label="Remove question"
             >
               <Trash2 className="size-4" />
@@ -88,8 +88,8 @@ export function AssessmentQuestionEditorCard({
                 title="Mark as correct answer"
                 className={`grid size-6 shrink-0 place-items-center rounded-full border-2 transition ${
                   isCorrect
-                    ? 'border-emerald-600 bg-emerald-600 text-white'
-                    : 'border-border bg-card hover:border-emerald-500'
+                    ? 'border-success-border bg-success text-white'
+                    : 'border-border bg-card hover:border-success-border'
                 }`}
               >
                 {isCorrect ? <Check className="size-3.5" /> : null}
@@ -100,7 +100,7 @@ export function AssessmentQuestionEditorCard({
                   onClick={() => onUpdate(q.key, { correctIndex: optIdx })}
                   className={`flex-1 cursor-pointer rounded-xl border px-3.5 py-2 text-left text-xs font-semibold ${
                     isCorrect
-                      ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                      ? 'border-success-border bg-success-soft text-success-text'
                       : 'border-border bg-card text-foreground'
                   }`}
                 >
@@ -114,7 +114,7 @@ export function AssessmentQuestionEditorCard({
                     onChange={(e) => onUpdateOption(q.key, optIdx, e.target.value)}
                     placeholder={`Option ${optIdx + 1}${isCorrect ? ' (Correct)' : ''}`}
                     className={`h-9 bg-card text-xs ${
-                      isCorrect ? 'border-emerald-400 ring-1 ring-emerald-200' : ''
+                      isCorrect ? 'border-success-border ring-1 ring-success-border' : ''
                     }`}
                   />
                   {q.options.length > 2 ? (

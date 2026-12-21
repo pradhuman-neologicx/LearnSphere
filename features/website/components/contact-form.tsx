@@ -94,14 +94,14 @@ export function ContactForm() {
         </div>
 
         {error ? (
-          <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          <p className="rounded-xl bg-destructive-soft px-3.5 py-2.5 text-xs font-medium text-destructive-text">
             {error}
           </p>
         ) : null}
 
         {reference ? (
           <div
-            className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800"
+            className="flex items-start gap-2.5 rounded-xl border border-success-border bg-success-soft p-3.5 text-xs text-success-text"
             role="status"
           >
             <CheckCircle2 className="mt-0.5 size-4 shrink-0" />

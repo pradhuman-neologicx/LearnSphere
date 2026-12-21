@@ -17,6 +17,32 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-border: var(--destructive-border);
+  --color-destructive-text: var(--destructive-text);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-warning-text: var(--warning-text);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-border: var(--info-border);
+  --color-info-text: var(--info-text);
+  --color-abyss: var(--abyss);
+  --color-abyss-deep: var(--abyss-deep);
+  --color-abyss-royal: var(--abyss-royal);
+  --color-abyss-azure: var(--abyss-azure);
+  --color-abyss-glow: var(--abyss-glow);
+  --color-abyss-ice: var(--abyss-ice);
+  --color-on-abyss: var(--on-abyss);
+  --color-on-abyss-muted: var(--on-abyss-muted);
+  --color-on-abyss-border: var(--on-abyss-border);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -30,23 +56,68 @@
 
 :root {
   color-scheme: light;
-  --background: #f5f8fc;
-  --foreground: #071d49;
+
+  /* 03. Cyber Abyss Palette */
+  --abyss: #080f24;
+  --abyss-deep: #102b55;
+  --abyss-royal: #164b9a;
+  --abyss-azure: #2879d0;
+  --abyss-glow: #72b9f5;
+  --abyss-ice: #d9eeff;
+
+  /* Core Light Theme Tokens */
+  --background: #f3f9ff;
+  --foreground: var(--abyss);
   --card: #ffffff;
-  --card-foreground: #071d49;
-  --primary: #087ce0;
+  --card-foreground: var(--abyss);
+  --primary: var(--abyss-azure);
   --primary-foreground: #ffffff;
-  --secondary: #eaf2fb;
-  --secondary-foreground: #071d49;
-  --accent: #ff9200;
-  --accent-foreground: #ffffff;
-  --muted: #eaf2fb;
-  --muted-foreground: #5f6f86;
+  --secondary: var(--abyss-ice);
+  --secondary-foreground: var(--abyss-deep);
+  --accent: var(--abyss-glow);
+  --accent-foreground: var(--abyss);
+  --muted: #eaf4ff;
+  --muted-foreground: #3d5a80;
+  --border: #c5dff8;
+  --input: #c5dff8;
+  --ring: var(--abyss-azure);
+
+  /* Contrast Tokens for Deep Cyber Abyss Panels */
+  --on-abyss: var(--abyss-ice);
+  --on-abyss-muted: #9ac7f2;
+  --on-abyss-border: rgba(114, 185, 245, 0.25);
+
+  /* Semantic Status Tokens (Light Theme) */
+  --success: #047857;
+  --success-foreground: #ffffff;
+  --success-soft: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success-text: #065f46;
+
+  --warning: #d97706;
+  --warning-foreground: #ffffff;
+  --warning-soft: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-text: #92400e;
+
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #d7e2ef;
-  --input: #d7e2ef;
-  --ring: #087ce0;
+  --destructive-soft: #fef2f2;
+  --destructive-border: #fecaca;
+  --destructive-text: #b91c1c;
+
+  --info: var(--abyss-azure);
+  --info-soft: var(--abyss-ice);
+  --info-border: #a6d0fa;
+  --info-text: var(--abyss-royal);
+
+  /* Avatar Swatch Tokens */
+  --avatar-1: var(--abyss-azure);
+  --avatar-2: var(--abyss-deep);
+  --avatar-3: #059669;
+  --avatar-4: #d97706;
+  --avatar-5: var(--abyss-royal);
+
   --radius: 0.875rem;
   --geist-sans:
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -67,5 +138,17 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased selection:bg-primary selection:text-primary-foreground;
+    background-image:
+      radial-gradient(
+        circle at 8% 0%,
+        rgba(114, 185, 245, 0.22),
+        transparent 36%
+      ),
+      radial-gradient(
+        circle at 92% 8%,
+        rgba(217, 238, 255, 0.7),
+        transparent 34%
+      );
+    background-attachment: fixed;
   }
 }

@@ -65,7 +65,7 @@ export function CreateAssignmentModal({
       open={open}
       onClose={onClose}
       ariaLabelledBy="create-assignment-title"
-      className="max-w-2xl backdrop:bg-[#071d49]/60"
+      className="max-w-2xl backdrop:bg-abyss/70"
     >
       <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
@@ -96,7 +96,7 @@ export function CreateAssignmentModal({
         <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             {createError ? (
-              <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700">
+              <div className="flex items-center gap-2 rounded-xl border border-destructive-border bg-destructive-soft px-3.5 py-2.5 text-xs font-semibold text-destructive-text">
                 <AlertCircle className="size-4 shrink-0" />
                 <span>{createError}</span>
               </div>

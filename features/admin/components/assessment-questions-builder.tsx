@@ -95,7 +95,7 @@ export function AssessmentQuestionsBuilder({
                     type="button"
                     onClick={() => onRemoveQuestion(q.key)}
                     aria-label={`Remove question ${idx + 1}`}
-                    className="grid size-8 place-items-center rounded-lg border border-border bg-card text-muted-foreground hover:text-red-600"
+                    className="grid size-8 place-items-center rounded-lg border border-border bg-card text-muted-foreground hover:text-destructive-text"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -118,7 +118,7 @@ export function AssessmentQuestionsBuilder({
                     key={`${q.key}-opt-${optIdx}`}
                     className={cn(
                       'flex items-center gap-2 rounded-xl border bg-card px-3 py-2',
-                      isCorrect ? 'border-emerald-400 bg-emerald-50/40' : 'border-border',
+                      isCorrect ? 'border-success-border bg-success-soft' : 'border-border',
                     )}
                   >
                     <button
@@ -127,7 +127,7 @@ export function AssessmentQuestionsBuilder({
                       className={cn(
                         'grid size-5 shrink-0 place-items-center rounded-full border text-[10px] font-bold',
                         isCorrect
-                          ? 'border-emerald-600 bg-emerald-600 text-white'
+                          ? 'border-success-border bg-success text-white'
                           : 'border-border text-muted-foreground',
                       )}
                       title="Mark as correct answer"
