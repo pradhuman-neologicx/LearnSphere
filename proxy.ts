@@ -37,7 +37,7 @@ export function proxy(request: NextRequest) {
   // Student Portal
   if (pathname === '/student' || pathname.startsWith('/student/')) {
     if (role !== 'student') {
-      return NextResponse.redirect(new URL('/login?role=student', request.url))
+      return NextResponse.redirect(new URL('/login?portal=student', request.url))
     }
     return NextResponse.next()
   }
@@ -49,18 +49,18 @@ export function proxy(request: NextRequest) {
     pathname === '/instucture'
   ) {
     if (role !== 'instructor') {
-      return NextResponse.redirect(new URL('/login?role=instructor', request.url))
+      return NextResponse.redirect(new URL('/login?portal=instructor', request.url))
     }
     return NextResponse.next()
   }
 
-  // Website Login: if already signed in as student or instructor (without switching role), send to their dashboard
+  // Website Login: if already signed in as student or instructor (without switching portal), send to their dashboard
   if (pathname === '/login') {
-    const requestedRole = searchParams.get('role')
-    if (role === 'student' && (!requestedRole || requestedRole === 'student')) {
+    const requestedPortal = searchParams.get('portal')
+    if (role === 'student' && (!requestedPortal || requestedPortal === 'student')) {
       return NextResponse.redirect(new URL('/student/dashboard', request.url))
     }
-    if (role === 'instructor' && (!requestedRole || requestedRole === 'instructor')) {
+    if (role === 'instructor' && (!requestedPortal || requestedPortal === 'instructor')) {
       return NextResponse.redirect(new URL('/instructor', request.url))
     }
   }

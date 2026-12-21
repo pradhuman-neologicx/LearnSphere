@@ -206,7 +206,7 @@ export function WebsiteShell({ children }: { children: ReactNode }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={item.label}
-                      className="grid size-9 place-items-center rounded-xl border border-border bg-background text-muted-foreground transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-muted hover:text-primary"
+                      className="grid size-9 place-items-center rounded-xl border border-border bg-background text-muted-foreground transition-[transform,border-color,background-color,color] hover:-translate-y-0.5 hover:border-primary/40 hover:bg-muted hover:text-primary"
                     >
                       {item.icon}
                     </a>

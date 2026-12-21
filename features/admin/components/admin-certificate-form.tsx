@@ -1,18 +1,14 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Award } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { FormActionsBar } from '@/components/shared/form-actions-bar'
+import { FormPageHeader } from '@/components/shared/form-page-header'
 import { Card } from '@/components/ui/card'
-import {
-  DatePicker,
-  formatReadableDate,
-  toIsoDateString,
-} from '@/components/ui/date-picker'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Select } from '@/components/ui/select'
-import { LockedInstitutionField } from '@/features/admin/components/locked-institution-field'
+import { CertificatePreviewCard } from '@/features/admin/components/certificate-preview-card'
+import { InstitutionCourseFields } from '@/features/admin/components/institution-course-fields'
 import { adminService } from '@/lib/api/services'
 import type {
   Certificate,
@@ -20,6 +16,7 @@ import type {
   Institution,
   InstructorStudentRow,
 } from '@/lib/api/types'
+import { formatReadableDate, toIsoDateString } from '@/lib/date-utils'
 
 const GRADE_OPTIONS = [
   'Distinction (95%)',
@@ -117,15 +114,11 @@ export function AdminCertificateForm({
         gradeLabel,
         issuedDate: readableDate,
       }
-      if (certificate) {
-        const res = await adminService.updateCertificate(certificate.id, payload)
-        router.push(`/admin/certificates/${res.data.id}`)
-        router.refresh()
-      } else {
-        const res = await adminService.issueCertificate(payload)
-        router.push(`/admin/certificates/${res.data.id}`)
-        router.refresh()
-      }
+      const res = certificate
+        ? await adminService.updateCertificate(certificate.id, payload)
+        : await adminService.issueCertificate(payload)
+      router.push(`/admin/certificates/${res.data.id}`)
+      router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save certificate.')
     } finally {
@@ -135,76 +128,39 @@ export function AdminCertificateForm({
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href={backHref}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary"
-        >
-          <ArrowLeft className="size-3.5" />
-          {certificate ? 'Back to Certificate Details' : 'Back to Certificates'}
-        </Link>
-        <p className="mt-3 text-xs font-bold uppercase tracking-wider text-primary">
-          {certificate ? 'Update Credential' : 'Issue Credential'}
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {certificate
+      <FormPageHeader
+        backHref={backHref}
+        backLabel={certificate ? 'Back to Certificate Details' : 'Back to Certificates'}
+        eyebrow={certificate ? 'Update Credential' : 'Issue Credential'}
+        title={
+          certificate
             ? `Edit ${certificate.certificateNumber}`
-            : 'Issue Verified Certificate'}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Select the student, course, standing/grade, and issue date with live preview.
-        </p>
-      </div>
+            : 'Issue Verified Certificate'
+        }
+        description="Select the student, course, standing/grade, and issue date with live preview."
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-7">
           <Card className="space-y-4 p-6">
             <h2 className="text-base font-bold text-foreground">Certificate Details</h2>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {lockedInstitutionId ? (
-                <LockedInstitutionField
-                  institutionName={lockedInstitutionName ?? 'Assigned Institution'}
-                  label="Institution"
-                />
-              ) : (
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold">
-                    Filter by Institution
-                  </label>
-                  <Select
-                    value={institutionFilter}
-                    onChange={(e) => handleInstitutionChange(e.target.value)}
-                    className="w-full"
-                  >
-                    <option value="">All Institutions</option>
-                    {institutions.map((org) => (
-                      <option key={org.id} value={org.id}>
-                        {org.name}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-              )}
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold">Course *</label>
-                <Select
-                  value={courseId}
-                  onChange={(e) => setCourseId(e.target.value)}
-                  className="w-full"
-                >
-                  {filteredCourses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            </div>
+            <InstitutionCourseFields
+              idPrefix="cert"
+              institutions={institutions}
+              courses={filteredCourses}
+              institutionId={institutionFilter}
+              courseId={courseId}
+              onInstitutionChange={handleInstitutionChange}
+              onCourseChange={setCourseId}
+              lockedInstitutionId={lockedInstitutionId}
+              lockedInstitutionName={lockedInstitutionName}
+            />
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold">Student *</label>
+              <label htmlFor="cert-student" className="mb-1.5 block text-xs font-semibold">Student *</label>
               <Select
+                id="cert-student"
                 value={studentName}
                 onChange={(e) => setStudentName(e.target.value)}
                 className="w-full"
@@ -219,10 +175,11 @@ export function AdminCertificateForm({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold">
+                <label htmlFor="cert-grade" className="mb-1.5 block text-xs font-semibold">
                   Grade / Standing
                 </label>
                 <Select
+                  id="cert-grade"
                   value={gradeLabel}
                   onChange={(e) => setGradeLabel(e.target.value)}
                   className="w-full"
@@ -235,8 +192,8 @@ export function AdminCertificateForm({
                 </Select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold">Issued Date</label>
-                <DatePicker value={issuedDateIso} onChange={setIssuedDateIso} />
+                <label htmlFor="cert-date" className="mb-1.5 block text-xs font-semibold">Issued Date</label>
+                <DatePicker id="cert-date" value={issuedDateIso} onChange={setIssuedDateIso} />
               </div>
             </div>
           </Card>
@@ -247,58 +204,22 @@ export function AdminCertificateForm({
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            <Link
-              href={backHref}
-              className="inline-flex h-10 items-center rounded-full border border-border bg-card px-6 text-xs font-semibold text-foreground hover:bg-muted"
-            >
-              Cancel
-            </Link>
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex h-10 items-center rounded-full bg-primary px-7 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-60"
-            >
-              {saving
-                ? 'Saving…'
-                : certificate
-                  ? 'Save Changes'
-                  : 'Issue Certificate'}
-            </button>
-          </div>
+          <FormActionsBar
+            cancelHref={backHref}
+            saving={saving}
+            submitLabel={certificate ? 'Save Changes' : 'Issue Certificate'}
+            bordered={false}
+          />
         </form>
 
-        {/* Live Certificate Preview */}
         <div className="lg:col-span-5">
-          <Card className="overflow-hidden border-primary/25">
-            <div className="bg-gradient-to-br from-foreground to-slate-900 p-6 text-white">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
-                  <Award className="size-3.5" /> Live Preview
-                </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[10px]">
-                  {certificate?.certificateNumber ?? 'AUTO-GENERATED'}
-                </span>
-              </div>
-              <p className="mt-6 text-xs text-slate-300">Awarded to</p>
-              <h3 className="text-2xl font-bold">{studentName || 'Student Name'}</h3>
-              <p className="mt-3 text-xs text-slate-300">For completing</p>
-              <p className="text-lg font-semibold">
-                {selectedCourse?.title ?? 'Select a course'}
-              </p>
-            </div>
-            <div className="space-y-1.5 p-5 text-xs text-muted-foreground">
-              <p>
-                Instructor:{' '}
-                <strong className="text-foreground">
-                  {selectedCourse?.instructor ?? '—'}
-                </strong>
-              </p>
-              <p className="flex flex-wrap items-center gap-1.5">
-                Issued {readableDate} <Badge variant="success">{gradeLabel}</Badge>
-              </p>
-            </div>
-          </Card>
+          <CertificatePreviewCard
+            certificateNumber={certificate?.certificateNumber}
+            studentName={studentName}
+            selectedCourse={selectedCourse}
+            readableDate={readableDate}
+            gradeLabel={gradeLabel}
+          />
         </div>
       </div>
     </div>

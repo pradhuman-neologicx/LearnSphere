@@ -80,14 +80,14 @@ export const studentService = {
         body: formData,
         cache: 'no-store',
       })
-      const json = await response.json().catch(() => null)
       if (!response.ok) {
+        const json = await response.json().catch(() => null)
         const message =
           (json && typeof json.error === 'string' && json.error) ||
           `Upload failed with status ${response.status}`
         throw new Error(message)
       }
-      return json
+      return await response.json().catch(() => null)
     }
 
     return apiClient.post<{ assignment: StudentAssignmentItem }>(

@@ -8,7 +8,7 @@ import type { Course } from '@/lib/api/types'
 export function CourseCard({ course }: { course: Course }) {
   return (
     <Link href={`/courses/${course.slug}`} className="group block h-full">
-      <Card className="flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+      <Card className="flex h-full flex-col overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-md">
         <div className="relative h-44 w-full overflow-hidden bg-muted">
           <Image
             src={course.image}

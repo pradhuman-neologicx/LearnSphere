@@ -182,8 +182,10 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ resource: string[] }> },
 ) {
-  const { resource } = await params
-  const body = await request.json().catch(() => null)
+  const [{ resource }, body] = await Promise.all([
+    params,
+    request.json().catch(() => null),
+  ])
 
   if (resource[0] === 'assessments' && resource[1]) {
     if (!body || typeof body.title !== 'string' || !body.title.trim()) {

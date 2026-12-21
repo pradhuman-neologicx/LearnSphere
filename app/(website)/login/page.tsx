@@ -3,9 +3,9 @@ import { AuthForm } from '@/features/website/components/auth-form'
 export default async function WebsiteLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ role?: string }>
+  searchParams: Promise<{ portal?: string }>
 }) {
-  const { role } = await searchParams
-  const initialRole = role === 'instructor' ? 'instructor' : 'student'
+  const { portal } = await searchParams
+  const initialRole = portal === 'instructor' ? 'instructor' : 'student'
   return <AuthForm mode="login" initialRole={initialRole} />
 }

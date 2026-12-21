@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BookOpen, RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
 import { EmptyState } from '@/components/shared/empty-state'
 import { Input } from '@/components/ui/input'
@@ -28,6 +28,7 @@ export function CoursesCatalogClient({
   const [pricing, setPricing] = useState<'all' | 'free' | 'paid'>('all')
   const [courses, setCourses] = useState<Course[]>(initialCourses)
   const [loading, setLoading] = useState(false)
+  const pendingRequestsRef = useRef(0)
 
   useEffect(() => {
     setCategory(initialCategory)
@@ -46,6 +47,7 @@ export function CoursesCatalogClient({
   useEffect(() => {
     let cancelled = false
     const timer = window.setTimeout(async () => {
+      pendingRequestsRef.current += 1
       setLoading(true)
       try {
         const res = await websiteService.getCourses({
@@ -55,8 +57,11 @@ export function CoursesCatalogClient({
           pricing,
         })
         if (!cancelled) setCourses(res.data)
+      } catch {
+        // Keep current courses if the request fails
       } finally {
-        if (!cancelled) setLoading(false)
+        pendingRequestsRef.current = Math.max(0, pendingRequestsRef.current - 1)
+        setLoading(pendingRequestsRef.current > 0)
       }
     }, 150)
 

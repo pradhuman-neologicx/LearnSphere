@@ -102,14 +102,14 @@ export function LegalPage({
                     <span>{section.title}</span>
                   </h2>
                   <div className="mt-3.5 space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-                    {section.paragraphs.map((text, idx) => (
-                      <p key={idx}>{text}</p>
+                    {section.paragraphs.map((text) => (
+                      <p key={text}>{text}</p>
                     ))}
                   </div>
                   {section.bullets && section.bullets.length > 0 ? (
                     <ul className="mt-4 space-y-2 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-                      {section.bullets.map((bullet, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5">
+                      {section.bullets.map((bullet) => (
+                        <li key={bullet} className="flex items-start gap-2.5">
                           <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
                           <span>{bullet}</span>
                         </li>

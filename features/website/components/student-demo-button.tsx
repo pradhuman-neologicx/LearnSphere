@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Play, Sparkles, X } from 'lucide-react'
+import { ModalDialog } from '@/components/ui/modal-dialog'
 
 export function StudentDemoButton({
   className,
@@ -51,18 +52,13 @@ export function StudentDemoButton({
         <Play className="size-4 text-primary" /> Open Student Demo
       </button>
 
-      {open ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="student-demo-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071d49]/75 p-4 backdrop-blur-sm sm:p-6"
-          onClick={() => setOpen(false)}
-        >
-          <div
-            className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-border bg-card shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <ModalDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        ariaLabelledBy="student-demo-title"
+        className="max-w-4xl backdrop:bg-[#071d49]/75 backdrop:backdrop-blur-sm"
+      >
+          <div className="relative w-full overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
             {/* Header */}
             <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
               <div className="min-w-0">
@@ -95,8 +91,8 @@ export function StudentDemoButton({
                   ref={videoRef}
                   src="/videos/student-demo.mp4"
                   poster="/videos/student-demo-poster.jpg"
+                  muted
                   controls
-                  autoPlay
                   playsInline
                   preload="metadata"
                   className="h-full w-full object-contain"
@@ -118,8 +114,7 @@ export function StudentDemoButton({
               </Link>
             </div>
           </div>
-        </div>
-      ) : null}
+      </ModalDialog>
     </>
   )
 }

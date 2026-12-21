@@ -1036,8 +1036,9 @@ export async function PATCH(
           instMaster.name = user.name
           instMaster.status = user.status
         }
+        const validCourseIdSet = new Set(validCourseIds)
         for (const course of db.courses) {
-          if (validCourseIds.includes(course.id)) {
+          if (validCourseIdSet.has(course.id)) {
             course.instructorId = instMaster?.id ?? user.id
             course.instructor = user.name
             course.instructorTitle = instMaster?.subtitle || course.instructorTitle

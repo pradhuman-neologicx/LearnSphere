@@ -1,20 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import {
-  ArrowLeft,
-  BookOpen,
-  Check,
-  GraduationCap,
-  Users,
-} from 'lucide-react'
+import { FormPageHeader } from '@/components/shared/form-page-header'
 import { Card } from '@/components/ui/card'
 import { Input, Select, Textarea } from '@/components/ui/input'
+import { InstitutionMappingsEditor } from '@/features/admin/components/institution-mappings-editor'
 import { adminService } from '@/lib/api/services'
 import type { AdminUserRow, Course, Institution } from '@/lib/api/types'
-import { cn } from '@/lib/utils'
 
 type InstitutionFormState = {
   name: string
@@ -55,6 +49,8 @@ export function AdminInstitutionForm({
   }))
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const selectedCourseIdSet = useMemo(() => new Set(formState.courseIds), [formState.courseIds])
+  const selectedUserIdSet = useMemo(() => new Set(formState.userIds), [formState.userIds])
 
   const backHref = institution
     ? `/admin/institutions/${institution.id}`
@@ -105,25 +101,13 @@ export function AdminInstitutionForm({
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href={backHref}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary"
-        >
-          <ArrowLeft className="size-3.5" />
-          {institution ? 'Back to Institution Details' : 'Back to Institutions'}
-        </Link>
-        <p className="mt-3 text-xs font-bold uppercase tracking-wider text-primary">
-          {institution ? 'Update Partner' : 'Onboard Partner'}
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {institution ? `Edit ${institution.name}` : 'Add Partner Institution'}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Configure campus details, subscription plan, and map courses, instructors, and
-          students in one place.
-        </p>
-      </div>
+      <FormPageHeader
+        backHref={backHref}
+        backLabel={institution ? 'Back to Institution Details' : 'Back to Institutions'}
+        eyebrow={institution ? 'Update Partner' : 'Onboard Partner'}
+        title={institution ? `Edit ${institution.name}` : 'Add Partner Institution'}
+        description="Configure campus details, subscription plan, and map courses, instructors, and students in one place."
+      />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Institution Details */}
@@ -235,125 +219,17 @@ export function AdminInstitutionForm({
           </div>
         </Card>
 
-        {/* Map Courses */}
-        <Card className="space-y-4 p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
-                <BookOpen className="size-4 text-primary" /> Mapped Courses (
-                {formState.courseIds.length})
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Assign courses offered under this institution.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => {
-              const selected = formState.courseIds.includes(course.id)
-              const otherOrg =
-                course.institutionId &&
-                course.institutionId !== institution?.id &&
-                course.institutionName
-              return (
-                <button
-                  key={course.id}
-                  type="button"
-                  onClick={() => toggleCourseId(course.id)}
-                  className={cn(
-                    'flex items-start justify-between gap-2 rounded-xl border p-3 text-left transition-colors',
-                    selected
-                      ? 'border-primary bg-primary/8 text-foreground'
-                      : 'border-border bg-card text-foreground hover:bg-muted/60',
-                  )}
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold">{course.title}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">
-                      {course.instructor}
-                      {otherOrg ? ` · Currently ${course.institutionName}` : ''}
-                    </p>
-                  </div>
-                  <span
-                    className={cn(
-                      'mt-0.5 grid size-4 shrink-0 place-items-center rounded border',
-                      selected
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border bg-card',
-                    )}
-                  >
-                    {selected ? <Check className="size-3" /> : null}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </Card>
-
-        {/* Map Instructors & Students */}
-        <Card className="space-y-5 p-6">
-          <div>
-            <h2 className="text-base font-bold text-foreground">
-              Mapped Instructors &amp; Students ({formState.userIds.length})
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Select faculty and learners belonging to this partner campus.
-            </p>
-          </div>
-
-          {(['instructor', 'student'] as const).map((groupRole) => {
-            const group = users.filter((u) => u.role === groupRole)
-            return (
-              <div key={groupRole} className="space-y-2.5">
-                <p className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-                  {groupRole === 'instructor' ? (
-                    <GraduationCap className="size-4 text-primary" />
-                  ) : (
-                    <Users className="size-4 text-primary" />
-                  )}
-                  {groupRole === 'instructor' ? 'Instructors' : 'Students'} (
-                  {group.filter((u) => formState.userIds.includes(u.id)).length} selected)
-                </p>
-                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {group.map((user) => {
-                    const selected = formState.userIds.includes(user.id)
-                    return (
-                      <button
-                        key={user.id}
-                        type="button"
-                        onClick={() => toggleUserId(user.id)}
-                        className={cn(
-                          'flex items-start justify-between gap-2 rounded-xl border p-3 text-left transition-colors',
-                          selected
-                            ? 'border-primary bg-primary/8 text-foreground'
-                            : 'border-border bg-card text-foreground hover:bg-muted/60',
-                        )}
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold">{user.name}</p>
-                          <p className="truncate text-[11px] text-muted-foreground">
-                            {user.status} · {user.courseIds.length} courses
-                          </p>
-                        </div>
-                        <span
-                          className={cn(
-                            'mt-0.5 grid size-4 shrink-0 place-items-center rounded border',
-                            selected
-                              ? 'border-primary bg-primary text-primary-foreground'
-                              : 'border-border bg-card',
-                          )}
-                        >
-                          {selected ? <Check className="size-3" /> : null}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })}
-        </Card>
+        <InstitutionMappingsEditor
+          courses={courses}
+          users={users}
+          currentInstitutionId={institution?.id}
+          selectedCourseIds={formState.courseIds}
+          selectedUserIds={formState.userIds}
+          selectedCourseIdSet={selectedCourseIdSet}
+          selectedUserIdSet={selectedUserIdSet}
+          onToggleCourseId={toggleCourseId}
+          onToggleUserId={toggleUserId}
+        />
 
         {formError ? (
           <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">

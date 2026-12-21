@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { formatReadableDate, parseIsoDate, toIsoDateString } from '@/lib/date-utils'
 import { cn } from '@/lib/utils'
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
@@ -20,41 +21,8 @@ const MONTHS = [
   'December',
 ]
 
-export function toIsoDateString(date: Date): string {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-export function parseIsoDate(iso?: string): Date | null {
-  if (!iso) return null
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim())
-  if (!match) return null
-  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-}
-
-export function formatReadableDate(iso: string, includeRelative = false): string {
-  const date = parseIsoDate(iso)
-  if (!date) return ''
-  const formatted = date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-  if (!includeRelative) return formatted
-
-  const today = new Date()
-  const todayIso = toIsoDateString(today)
-  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
-  const tomorrowIso = toIsoDateString(tomorrow)
-
-  if (iso === todayIso) return `Today · ${formatted}`
-  if (iso === tomorrowIso) return `Tomorrow · ${formatted}`
-  return formatted
-}
-
 export function DatePicker({
+  id,
   value,
   onChange,
   minDate,
@@ -62,6 +30,7 @@ export function DatePicker({
   className,
   disabled = false,
 }: {
+  id?: string
   value: string
   onChange: (nextIso: string) => void
   minDate?: string
@@ -132,6 +101,7 @@ export function DatePicker({
   return (
     <div ref={containerRef} className={cn('relative', className)}>
       <button
+        id={id}
         type="button"
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
@@ -149,7 +119,7 @@ export function DatePicker({
       {open ? (
         <div
           className="absolute left-0 top-[calc(100%+6px)] z-50 w-72 rounded-2xl border border-border bg-card p-3.5 shadow-xl ring-1 ring-[#071d49]/5"
-          role="dialog"
+          role="region"
           aria-label="Choose date"
         >
           {/* Month Header */}

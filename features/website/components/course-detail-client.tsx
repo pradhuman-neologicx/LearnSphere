@@ -9,19 +9,115 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  ChevronDown,
-  ChevronUp,
   Clock3,
-  FileText,
   GraduationCap,
-  PlayCircle,
   Star,
   Users,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
+import { CourseCurriculumCard } from '@/features/website/components/course-curriculum-card'
 import { studentService } from '@/lib/api/services'
 import type { Course, InstructorSummary } from '@/lib/api/types'
+
+function getHeroEnrollLabel({
+  enrolling,
+  isStudentLoggedIn,
+  isEnrolled,
+  isFree,
+  priceLabel,
+}: {
+  enrolling: boolean
+  isStudentLoggedIn: boolean
+  isEnrolled: boolean
+  isFree: boolean
+  priceLabel: string
+}) {
+  if (enrolling) return 'Enrolling…'
+  if (!isStudentLoggedIn) {
+    return isFree ? 'Sign in to Enrol Free' : `Sign in to Enrol · ${priceLabel}`
+  }
+  if (isEnrolled) return 'Continue in Student App'
+  return isFree ? 'Enrol for Free' : `Enrol Now · ${priceLabel}`
+}
+
+function getSidebarEnrollLabel(isStudentLoggedIn: boolean, isEnrolled: boolean) {
+  if (!isStudentLoggedIn) return 'Sign in to Start Learning'
+  if (isEnrolled) return 'Go to Course Player'
+  return 'Start Learning Now'
+}
+
+function CourseSidebarCards({
+  course,
+  instructor,
+  isStudentLoggedIn,
+  isEnrolled,
+  enrolling,
+  onEnroll,
+}: {
+  course: Course
+  instructor: InstructorSummary | null
+  isStudentLoggedIn: boolean
+  isEnrolled: boolean
+  enrolling: boolean
+  onEnroll: () => void
+}) {
+  return (
+    <div className="space-y-6 lg:col-span-5">
+      <Card className="p-6">
+        <p className="text-xs font-bold uppercase tracking-wider text-primary">
+          Your Instructor
+        </p>
+        <div className="mt-4 flex items-center gap-3.5">
+          <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-primary/10 text-base font-bold text-primary">
+            {instructor?.avatarInitials ?? course.instructor.slice(0, 2).toUpperCase()}
+          </span>
+          <div>
+            <h3 className="text-base font-bold text-foreground">{course.instructor}</h3>
+            <p className="text-xs text-muted-foreground">{course.instructorTitle}</p>
+          </div>
+        </div>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          {instructor?.bio ??
+            'Experienced educator focused on practical workflows, constructive critique, and real-world portfolio outcomes.'}
+        </p>
+        <div className="mt-4 flex gap-4 border-t border-border pt-4 text-xs font-medium text-muted-foreground">
+          <span>{instructor?.studentsCount ?? course.students} learners taught</span>
+          <span>{instructor?.coursesCount ?? 2} courses on LearnSphere</span>
+        </div>
+      </Card>
+
+      <Card className="border-primary/25 bg-muted/40 p-6">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-semibold text-muted-foreground">Course Access</span>
+          <span className="text-2xl font-bold text-foreground">{course.priceLabel}</span>
+        </div>
+        <ul className="mt-4 space-y-2.5 text-sm text-foreground">
+          <li className="flex items-center gap-2">
+            <GraduationCap className="size-4 text-primary" /> Verified PDF certificate on
+            completion
+          </li>
+          <li className="flex items-center gap-2">
+            <BookOpen className="size-4 text-primary" /> Video, text &amp; downloadable PDF
+            resources
+          </li>
+          <li className="flex items-center gap-2">
+            <Clock3 className="size-4 text-primary" /> Self-paced + live cohort workshops
+          </li>
+        </ul>
+        <button
+          type="button"
+          disabled={enrolling}
+          onClick={onEnroll}
+          className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+        >
+          {getSidebarEnrollLabel(isStudentLoggedIn, isEnrolled)}
+          <ArrowRight className="size-4" />
+        </button>
+      </Card>
+    </div>
+  )
+}
 
 export function CourseDetailClient({
   course,
@@ -42,7 +138,7 @@ export function CourseDetailClient({
 
   async function handleEnroll() {
     if (!isStudentLoggedIn) {
-      router.push('/login?role=student')
+      router.push('/login?portal=student')
       return
     }
     if (isEnrolled) {
@@ -63,9 +159,16 @@ export function CourseDetailClient({
     }
   }
 
+  const enrollLabel = getHeroEnrollLabel({
+    enrolling,
+    isStudentLoggedIn,
+    isEnrolled,
+    isFree: course.isFree,
+    priceLabel: course.priceLabel,
+  })
+
   return (
     <>
-      {/* Hero Banner */}
       <section className="py-6 sm:py-10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl border border-border bg-muted/70 p-6 sm:p-10">
@@ -116,34 +219,15 @@ export function CourseDetailClient({
                     onClick={handleEnroll}
                     className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                   >
-                    {enrolling
-                      ? 'Enrolling…'
-                      : !isStudentLoggedIn
-                        ? course.isFree
-                          ? 'Sign in to Enrol Free'
-                          : `Sign in to Enrol · ${course.priceLabel}`
-                        : isEnrolled
-                          ? 'Continue in Student App'
-                          : course.isFree
-                            ? 'Enrol for Free'
-                            : `Enrol Now · ${course.priceLabel}`}
+                    {enrollLabel}
                     <ArrowRight className="size-4" />
                   </button>
-                  {isStudentLoggedIn ? (
-                    <Link
-                      href="/student/courses"
-                      className="inline-flex h-12 items-center rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-background"
-                    >
-                      My Enrolled Courses
-                    </Link>
-                  ) : (
-                    <Link
-                      href="/register"
-                      className="inline-flex h-12 items-center rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-background"
-                    >
-                      Create Free Account
-                    </Link>
-                  )}
+                  <Link
+                    href={isStudentLoggedIn ? '/student/courses' : '/register'}
+                    className="inline-flex h-12 items-center rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-background"
+                  >
+                    {isStudentLoggedIn ? 'My Enrolled Courses' : 'Create Free Account'}
+                  </Link>
                 </div>
 
                 {feedback ? (
@@ -170,12 +254,10 @@ export function CourseDetailClient({
         </div>
       </section>
 
-      {/* Main Details */}
       <section className="py-10 pb-16">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-8 lg:col-span-7">
-              {/* Objectives & Outcomes */}
               <Card className="p-6 sm:p-7">
                 <p className="text-xs font-bold uppercase tracking-wider text-primary">
                   Learning Outcomes
@@ -196,137 +278,21 @@ export function CourseDetailClient({
                 </ul>
               </Card>
 
-              {/* Structured Curriculum */}
-              <Card className="p-6 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                      Course Curriculum
-                    </p>
-                    <h2 className="mt-1 text-xl font-bold text-foreground">
-                      Modules &amp; Lessons ({course.modules.length} modules · {course.totalLessons}{' '}
-                      lessons)
-                    </h2>
-                  </div>
-                </div>
-
-                <div className="mt-5 space-y-3">
-                  {course.modules.map((mod) => {
-                    const isOpen = openModuleId === mod.id
-                    return (
-                      <div key={mod.id} className="overflow-hidden rounded-xl border border-border">
-                        <button
-                          type="button"
-                          onClick={() => setOpenModuleId(isOpen ? '' : mod.id)}
-                          className="flex w-full items-center justify-between gap-4 bg-muted/40 px-4 py-3.5 text-left hover:bg-muted/70"
-                        >
-                          <div>
-                            <p className="text-sm font-bold text-foreground">{mod.title}</p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                              {mod.description} · {mod.lessons.length} lessons
-                            </p>
-                          </div>
-                          {isOpen ? (
-                            <ChevronUp className="size-4 shrink-0 text-muted-foreground" />
-                          ) : (
-                            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-                          )}
-                        </button>
-
-                        {isOpen ? (
-                          <div className="divide-y divide-border bg-card">
-                            {mod.lessons.map((lesson) => (
-                              <div
-                                key={lesson.id}
-                                className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
-                              >
-                                <div className="flex items-center gap-3">
-                                  {lesson.type === 'video' ? (
-                                    <PlayCircle className="size-4 shrink-0 text-primary" />
-                                  ) : (
-                                    <FileText className="size-4 shrink-0 text-accent" />
-                                  )}
-                                  <div>
-                                    <p className="font-medium text-foreground">{lesson.title}</p>
-                                    <p className="text-xs capitalize text-muted-foreground">
-                                      {lesson.type} lesson
-                                    </p>
-                                  </div>
-                                </div>
-                                <span className="text-xs font-medium text-muted-foreground">
-                                  {lesson.duration}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-                    )
-                  })}
-                </div>
-              </Card>
+              <CourseCurriculumCard
+                course={course}
+                openModuleId={openModuleId}
+                onToggleModule={setOpenModuleId}
+              />
             </div>
 
-            {/* Sidebar Info */}
-            <div className="space-y-6 lg:col-span-5">
-              {/* Instructor Card */}
-              <Card className="p-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                  Your Instructor
-                </p>
-                <div className="mt-4 flex items-center gap-3.5">
-                  <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-primary/10 text-base font-bold text-primary">
-                    {instructor?.avatarInitials ?? course.instructor.slice(0, 2).toUpperCase()}
-                  </span>
-                  <div>
-                    <h3 className="text-base font-bold text-foreground">{course.instructor}</h3>
-                    <p className="text-xs text-muted-foreground">{course.instructorTitle}</p>
-                  </div>
-                </div>
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                  {instructor?.bio ??
-                    'Experienced educator focused on practical workflows, constructive critique, and real-world portfolio outcomes.'}
-                </p>
-                <div className="mt-4 flex gap-4 border-t border-border pt-4 text-xs font-medium text-muted-foreground">
-                  <span>{instructor?.studentsCount ?? course.students} learners taught</span>
-                  <span>{instructor?.coursesCount ?? 2} courses on LearnSphere</span>
-                </div>
-              </Card>
-
-              {/* Enrolment Summary Card */}
-              <Card className="border-primary/25 bg-muted/40 p-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-muted-foreground">Course Access</span>
-                  <span className="text-2xl font-bold text-foreground">{course.priceLabel}</span>
-                </div>
-                <ul className="mt-4 space-y-2.5 text-sm text-foreground">
-                  <li className="flex items-center gap-2">
-                    <GraduationCap className="size-4 text-primary" /> Verified PDF certificate on
-                    completion
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <BookOpen className="size-4 text-primary" /> Video, text &amp; downloadable PDF
-                    resources
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Clock3 className="size-4 text-primary" /> Self-paced + live cohort workshops
-                  </li>
-                </ul>
-                <button
-                  type="button"
-                  disabled={enrolling}
-                  onClick={handleEnroll}
-                  className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
-                >
-                  {!isStudentLoggedIn
-                    ? 'Sign in to Start Learning'
-                    : isEnrolled
-                      ? 'Go to Course Player'
-                      : 'Start Learning Now'}
-                  <ArrowRight className="size-4" />
-                </button>
-              </Card>
-            </div>
+            <CourseSidebarCards
+              course={course}
+              instructor={instructor}
+              isStudentLoggedIn={isStudentLoggedIn}
+              isEnrolled={isEnrolled}
+              enrolling={enrolling}
+              onEnroll={handleEnroll}
+            />
           </div>
         </div>
       </section>

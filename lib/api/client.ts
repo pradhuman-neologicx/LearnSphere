@@ -50,16 +50,15 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<A
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
 
-  const payload = await response.json().catch(() => null)
-
   if (!response.ok) {
+    const payload = await response.json().catch(() => null)
     const message =
       (payload && typeof payload.error === 'string' && payload.error) ||
       `Request failed with status ${response.status}`
     throw new ApiError(message, response.status)
   }
 
-  return payload as ApiResponse<T>
+  return (await response.json().catch(() => null)) as ApiResponse<T>
 }
 
 export const apiClient = {

@@ -1,15 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Check } from 'lucide-react'
+import { FormActionsBar } from '@/components/shared/form-actions-bar'
+import { FormPageHeader } from '@/components/shared/form-page-header'
 import { Card } from '@/components/ui/card'
 import { Input, Select, Textarea } from '@/components/ui/input'
 import { LockedInstitutionField } from '@/features/admin/components/locked-institution-field'
+import { UserCoursePickerCard } from '@/features/admin/components/user-course-picker-card'
 import { adminService } from '@/lib/api/services'
 import type { AdminUserRow, Course, Institution } from '@/lib/api/types'
-import { cn } from '@/lib/utils'
 
 type UserFormState = {
   name: string
@@ -54,6 +54,7 @@ export function AdminUserForm({
   }))
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const selectedCourseIdSet = useMemo(() => new Set(formState.courseIds), [formState.courseIds])
 
   const backHref = user ? `/admin/users/${user.id}` : '/admin/users'
   const effectiveRole = formState.role
@@ -87,18 +88,11 @@ export function AdminUserForm({
         institutionId: lockedInstitutionId ?? formState.institutionId,
         courseIds: formState.role === 'admin' ? [] : formState.courseIds,
       }
-      if (user) {
-        const res = await adminService.updateUser({
-          userId: user.id,
-          ...payload,
-        })
-        router.push(`/admin/users/${res.data.id}`)
-        router.refresh()
-      } else {
-        const res = await adminService.createUser(payload)
-        router.push(`/admin/users/${res.data.id}`)
-        router.refresh()
-      }
+      const res = user
+        ? await adminService.updateUser({ userId: user.id, ...payload })
+        : await adminService.createUser(payload)
+      router.push(`/admin/users/${res.data.id}`)
+      router.refresh()
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Unable to save user.')
     } finally {
@@ -108,24 +102,13 @@ export function AdminUserForm({
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href={backHref}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary"
-        >
-          <ArrowLeft className="size-3.5" />
-          {user ? 'Back to User Profile' : 'Back to Users & Roles'}
-        </Link>
-        <p className="mt-3 text-xs font-bold uppercase tracking-wider text-primary">
-          {user ? 'Update Account' : 'Create Account'}
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {user ? `Edit ${user.name}` : 'Add New User'}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage account details, role, partner institution, and assigned or enrolled courses.
-        </p>
-      </div>
+      <FormPageHeader
+        backHref={backHref}
+        backLabel={user ? 'Back to User Profile' : 'Back to Users & Roles'}
+        eyebrow={user ? 'Update Account' : 'Create Account'}
+        title={user ? `Edit ${user.name}` : 'Add New User'}
+        description="Manage account details, role, partner institution, and assigned or enrolled courses."
+      />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card className="space-y-4 p-6">
@@ -241,85 +224,14 @@ export function AdminUserForm({
           </div>
         </Card>
 
-        {formState.role === 'admin' ? (
-          <Card className="space-y-2 p-6">
-            <h2 className="text-base font-bold text-foreground">Institution Admin Permissions</h2>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              This account logs in at{' '}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">
-                /admin/login
-              </code>{' '}
-              with the role label <strong className="text-foreground">Admin</strong> (demo
-              password:{' '}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">
-                learnsphere-admin
-              </code>
-              ). They can manage users, courses, online classes, assignments, assessments, and
-              certificates strictly inside their selected institution — with no access to
-              Institutions, Configuration, or Settings &amp; API.
-            </p>
-          </Card>
-        ) : (
-        <Card className="space-y-4 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-foreground">
-                {formState.role === 'instructor'
-                  ? 'Assign Courses (Single or Multiple)'
-                  : 'Enrol in Courses (Single or Multiple)'}
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                {formState.courseIds.length} selected
-              </p>
-            </div>
-            {formState.courseIds.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => setFormState((s) => ({ ...s, courseIds: [] }))}
-                className="text-xs font-semibold text-muted-foreground hover:text-foreground"
-              >
-                Clear All
-              </button>
-            ) : null}
-          </div>
-
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => {
-              const selected = formState.courseIds.includes(course.id)
-              return (
-                <button
-                  key={course.id}
-                  type="button"
-                  onClick={() => toggleCourseSelection(course.id)}
-                  className={cn(
-                    'flex items-start justify-between gap-2 rounded-xl border p-3 text-left transition-colors',
-                    selected
-                      ? 'border-primary bg-primary/8 text-foreground'
-                      : 'border-border bg-card text-foreground hover:bg-muted/60',
-                  )}
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold">{course.title}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">
-                      {course.category} · {course.level}
-                    </p>
-                  </div>
-                  <span
-                    className={cn(
-                      'mt-0.5 grid size-4 shrink-0 place-items-center rounded border',
-                      selected
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border bg-card',
-                    )}
-                  >
-                    {selected ? <Check className="size-3" /> : null}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </Card>
-        )}
+        <UserCoursePickerCard
+          role={formState.role}
+          courses={courses}
+          selectedCourseIds={formState.courseIds}
+          selectedCourseIdSet={selectedCourseIdSet}
+          onToggleCourse={toggleCourseSelection}
+          onClearAll={() => setFormState((s) => ({ ...s, courseIds: [] }))}
+        />
 
         {formError ? (
           <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
@@ -327,21 +239,11 @@ export function AdminUserForm({
           </p>
         ) : null}
 
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
-          <Link
-            href={backHref}
-            className="inline-flex h-10 items-center rounded-full border border-border bg-card px-6 text-xs font-semibold text-foreground hover:bg-muted"
-          >
-            Cancel
-          </Link>
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex h-10 items-center rounded-full bg-primary px-7 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-60"
-          >
-            {saving ? 'Saving…' : user ? 'Save Changes' : 'Create User'}
-          </button>
-        </div>
+        <FormActionsBar
+          cancelHref={backHref}
+          saving={saving}
+          submitLabel={user ? 'Save Changes' : 'Create User'}
+        />
       </form>
     </div>
   )

@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, CheckCircle2, KeyRound, ShieldCheck } from 'lucide-react'
+import { ArrowRight, CheckCircle2, KeyRound } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { AuthContextPanel } from '@/features/website/components/auth-context-panel'
+import { AuthFields } from '@/features/website/components/auth-fields'
 import { authService } from '@/lib/api/services'
 import type { UserRole } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
@@ -146,71 +147,7 @@ export function AuthForm({
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid items-stretch gap-8 lg:grid-cols-12">
           {/* Left Context Card */}
-          <div className="relative flex min-h-120 flex-col justify-between overflow-hidden rounded-3xl bg-foreground p-7 text-card shadow-sm sm:p-10 lg:col-span-5">
-            <Image
-              src="/images/auth-panel-bg.jpg"
-              alt="Learner studying at a desk on a laptop in a modern learning studio"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 42vw"
-              className="object-cover object-[center_45%]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(7, 29, 73, 0.94) 0%, rgba(7, 29, 73, 0.80) 36%, rgba(7, 29, 73, 0.30) 60%, rgba(7, 29, 73, 0.82) 82%, rgba(7, 29, 73, 0.96) 100%)',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(7, 29, 73, 0.50) 0%, rgba(7, 29, 73, 0.15) 55%, rgba(7, 29, 73, 0) 100%)',
-              }}
-            />
-
-            <div className="relative z-10">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#071d49]/80 px-3 py-1 text-xs font-semibold text-accent backdrop-blur-xs">
-                <ShieldCheck className="size-3.5" /> Unified LMS Access
-              </span>
-              <h1
-                className="mt-6 text-3xl font-bold tracking-tight text-white sm:text-4xl"
-                style={{ textShadow: '0 2px 14px rgba(7, 29, 73, 0.55)' }}
-              >
-                One platform for learners, instructors &amp; institutions.
-              </h1>
-              <p
-                className="mt-3 text-sm leading-relaxed text-white/90"
-                style={{ textShadow: '0 1px 10px rgba(7, 29, 73, 0.65)' }}
-              >
-                Access your structured courses, live sessions, assessments, and certificates.
-                Switch portals seamlessly in demo mode.
-              </p>
-            </div>
-
-            <div className="relative z-10 mt-8 space-y-3 border-t border-white/25 pt-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white/85">
-                Instant Demo Portal Launch
-              </p>
-              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
-                {(['student', 'instructor'] as UserRole[]).map((demoRole) => (
-                  <button
-                    key={demoRole}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => quickDemoLogin(demoRole)}
-                    className="flex items-center justify-between rounded-xl border border-white/25 bg-[#071d49]/80 px-4 py-3 text-left text-xs font-semibold text-white shadow-xs backdrop-blur-md transition-colors hover:border-white/40 hover:bg-[#071d49]/95"
-                  >
-                    <span className="capitalize">Enter as {demoRole}</span>
-                    <ArrowRight className="size-3.5 text-accent" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+          <AuthContextPanel busy={busy} onQuickDemoLogin={quickDemoLogin} />
 
           {/* Right Form Card */}
           <div className="flex items-center lg:col-span-7">
@@ -263,101 +200,7 @@ export function AuthForm({
                   </div>
                 ) : null}
 
-                {mode !== 'reset-password' ? (
-                  <div>
-                    <label htmlFor="auth-email" className="mb-1.5 block text-xs font-semibold">
-                      Email Address
-                    </label>
-                    <Input
-                      key={`email-${effectiveRole}`}
-                      id="auth-email"
-                      name="email"
-                      type="email"
-                      defaultValue={
-                        mode === 'login'
-                          ? effectiveRole === 'instructor'
-                            ? 'nadia.rahman@learnsphere.edu'
-                            : 'alex.morgan@learnsphere.edu'
-                          : ''
-                      }
-                      placeholder="you@example.com"
-                      required
-                    />
-                  </div>
-                ) : (
-                  <div>
-                    <label htmlFor="auth-token" className="mb-1.5 block text-xs font-semibold">
-                      Reset Code
-                    </label>
-                    <Input
-                      id="auth-token"
-                      name="token"
-                      defaultValue="LS-RESET-9482"
-                      required
-                    />
-                  </div>
-                )}
-
-                {(mode === 'login' || mode === 'register') && (
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <label htmlFor="auth-password" className="text-xs font-semibold">
-                        Password
-                      </label>
-                      {mode === 'login' ? (
-                        <Link
-                          href="/forgot-password"
-                          className="text-xs font-semibold text-primary hover:underline"
-                        >
-                          Forgot password?
-                        </Link>
-                      ) : null}
-                    </div>
-                    <Input
-                      id="auth-password"
-                      name="password"
-                      type="password"
-                      defaultValue={mode === 'login' ? 'learnsphere123' : ''}
-                      minLength={8}
-                      placeholder="At least 8 characters"
-                      required
-                    />
-                  </div>
-                )}
-
-                {mode === 'reset-password' ? (
-                  <>
-                    <div>
-                      <label htmlFor="new-password" className="mb-1.5 block text-xs font-semibold">
-                        New Password
-                      </label>
-                      <Input
-                        id="new-password"
-                        name="newPassword"
-                        type="password"
-                        minLength={8}
-                        placeholder="At least 8 characters"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="confirm-password"
-                        className="mb-1.5 block text-xs font-semibold"
-                      >
-                        Confirm New Password
-                      </label>
-                      <Input
-                        id="confirm-password"
-                        name="confirmPassword"
-                        type="password"
-                        minLength={8}
-                        placeholder="Repeat new password"
-                        required
-                      />
-                    </div>
-                  </>
-                ) : null}
+                <AuthFields mode={mode} effectiveRole={effectiveRole} />
 
                 {error ? (
                   <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">

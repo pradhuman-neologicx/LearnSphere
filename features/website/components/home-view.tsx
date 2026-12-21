@@ -221,7 +221,7 @@ export function WebsiteHomeView() {
                   href={`/courses?category=${encodeURIComponent(cat.name)}`}
                   className="group"
                 >
-                  <Card className="h-full p-5 transition-all hover:border-primary/40 hover:shadow-sm">
+                  <Card className="h-full p-5 transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm">
                     <span className="grid size-11 place-items-center rounded-xl bg-muted text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                       <Icon className="size-5" />
                     </span>

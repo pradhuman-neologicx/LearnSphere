@@ -56,8 +56,8 @@ export function PortalShell({
       const target = pathname.startsWith('/admin')
         ? '/admin/login'
         : pathname.startsWith('/instructor')
-          ? '/login?role=instructor'
-          : '/login?role=student'
+          ? '/login?portal=instructor'
+          : '/login?portal=student'
       router.push(target)
       router.refresh()
     }
@@ -153,7 +153,9 @@ export function PortalShell({
       {/* Mobile Drawer */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
+          <button
+            type="button"
+            aria-label="Close navigation"
             className="fixed inset-0 bg-foreground/40 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />

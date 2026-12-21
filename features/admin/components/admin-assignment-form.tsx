@@ -1,14 +1,14 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Check, Search } from 'lucide-react'
+import { FormActionsBar } from '@/components/shared/form-actions-bar'
+import { FormPageHeader } from '@/components/shared/form-page-header'
+import { StudentSelectorCard } from '@/components/shared/student-selector-card'
 import { Card } from '@/components/ui/card'
-import { DatePicker, toIsoDateString } from '@/components/ui/date-picker'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Input, Textarea } from '@/components/ui/input'
-import { Select } from '@/components/ui/select'
-import { LockedInstitutionField } from '@/features/admin/components/locked-institution-field'
+import { InstitutionCourseFields } from '@/features/admin/components/institution-course-fields'
 import { adminService } from '@/lib/api/services'
 import type {
   Assignment,
@@ -16,7 +16,152 @@ import type {
   Institution,
   InstructorStudentRow,
 } from '@/lib/api/types'
-import { cn } from '@/lib/utils'
+import { toIsoDateString } from '@/lib/date-utils'
+
+function getFilteredCourses(courses: Course[], institutionFilter: string): Course[] {
+  if (!institutionFilter) return courses
+  const scoped = courses.filter((c) => c.institutionId === institutionFilter)
+  return scoped.length > 0 ? scoped : courses
+}
+
+function getNextCourseId(courses: Course[], nextOrgId: string): string | undefined {
+  const nextCourse = nextOrgId
+    ? courses.find((c) => c.institutionId === nextOrgId)
+    : courses[0]
+  return nextCourse?.id
+}
+
+function getAssignmentSubmitLabel(saving: boolean, isEditing: boolean): string {
+  if (saving) return 'Saving…'
+  return isEditing ? 'Save Changes' : 'Create Assignment'
+}
+
+function getAssignmentEyebrow(isEditing: boolean): string {
+  return isEditing ? 'Update Assignment' : 'New Assignment'
+}
+
+function AssignmentDetailsCard({
+  institutions,
+  courses,
+  institutionId,
+  courseId,
+  title,
+  instructions,
+  dueDateIso,
+  maxMarks,
+  lockedInstitutionId,
+  lockedInstitutionName,
+  onInstitutionChange,
+  onCourseChange,
+  onTitleChange,
+  onInstructionsChange,
+  onDueDateChange,
+  onMaxMarksChange,
+}: {
+  institutions: Institution[]
+  courses: Course[]
+  institutionId: string
+  courseId: string
+  title: string
+  instructions: string
+  dueDateIso: string
+  maxMarks: string
+  lockedInstitutionId?: string
+  lockedInstitutionName?: string
+  onInstitutionChange: (orgId: string) => void
+  onCourseChange: (courseId: string) => void
+  onTitleChange: (value: string) => void
+  onInstructionsChange: (value: string) => void
+  onDueDateChange: (value: string) => void
+  onMaxMarksChange: (value: string) => void
+}) {
+  return (
+    <Card className="space-y-5 p-6">
+      <h2 className="text-base font-bold text-foreground">Assignment Details</h2>
+
+      <InstitutionCourseFields
+        idPrefix="asg"
+        institutions={institutions}
+        courses={courses}
+        institutionId={institutionId}
+        courseId={courseId}
+        onInstitutionChange={onInstitutionChange}
+        onCourseChange={onCourseChange}
+        lockedInstitutionId={lockedInstitutionId}
+        lockedInstitutionName={lockedInstitutionName}
+        showCourseInstructor
+      />
+
+      <div>
+        <label htmlFor="asg-title" className="mb-1.5 block text-xs font-semibold">
+          Assignment Title *
+        </label>
+        <Input
+          id="asg-title"
+          value={title}
+          onChange={(e) => onTitleChange(e.target.value)}
+          placeholder="Usability Synthesis & Wireframe Critique"
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="asg-instructions" className="mb-1.5 block text-xs font-semibold">
+          Description &amp; Instructions *
+        </label>
+        <Textarea
+          id="asg-instructions"
+          value={instructions}
+          onChange={(e) => onInstructionsChange(e.target.value)}
+          placeholder="Explain deliverables, expected format (PDF/DOCX), evaluation criteria…"
+          className="min-h-28"
+          required
+        />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <label htmlFor="asg-due" className="mb-1.5 block text-xs font-semibold">
+            Due Date
+          </label>
+          <DatePicker id="asg-due" value={dueDateIso} onChange={onDueDateChange} />
+        </div>
+        <div>
+          <label htmlFor="asg-marks" className="mb-1.5 block text-xs font-semibold">
+            Max Marks *
+          </label>
+          <Input
+            id="asg-marks"
+            type="number"
+            min={1}
+            value={maxMarks}
+            onChange={(e) => onMaxMarksChange(e.target.value)}
+            required
+          />
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+function validateAssignmentInput(
+  courseId: string,
+  title: string,
+  instructions: string,
+  marksNum: number,
+  studentCount: number,
+): string | null {
+  if (!courseId || !title.trim() || !instructions.trim()) {
+    return 'Course, title, and instructions are required.'
+  }
+  if (Number.isNaN(marksNum) || marksNum <= 0) {
+    return 'Max marks must be a positive number.'
+  }
+  if (studentCount === 0) {
+    return 'Select at least one student to assign this assignment to.'
+  }
+  return null
+}
 
 function parseDueDateToIso(dueDate?: string): string {
   if (!dueDate || dueDate === 'TBD') {
@@ -68,7 +213,6 @@ export function AdminAssignmentForm({
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>(
     assignment?.assignedStudentIds ?? [],
   )
-  const [studentQuery, setStudentQuery] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -76,48 +220,30 @@ export function AdminAssignmentForm({
     ? `/admin/assignments/${assignment.id}`
     : '/admin/assignments'
 
-  const filteredCourses = useMemo(() => {
-    if (!institutionFilter) return courses
-    const scoped = courses.filter((c) => c.institutionId === institutionFilter)
-    return scoped.length > 0 ? scoped : courses
-  }, [institutionFilter, courses])
-
-  const filteredStudents = useMemo(() => {
-    const q = studentQuery.trim().toLowerCase()
-    if (!q) return students
-    return students.filter((s) =>
-      `${s.name} ${s.email} ${s.courseTitle}`.toLowerCase().includes(q),
-    )
-  }, [students, studentQuery])
-
-  function toggleStudent(id: string) {
-    setSelectedStudentIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    )
-  }
+  const filteredCourses = useMemo(
+    () => getFilteredCourses(courses, institutionFilter),
+    [institutionFilter, courses],
+  )
 
   function handleInstitutionChange(nextOrgId: string) {
     setInstitutionFilter(nextOrgId)
-    const nextCourse = nextOrgId
-      ? courses.find((c) => c.institutionId === nextOrgId)
-      : courses[0]
-    if (nextCourse) setCourseId(nextCourse.id)
+    const nextId = getNextCourseId(courses, nextOrgId)
+    if (nextId) setCourseId(nextId)
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     const marksNum = Number(maxMarks)
-    if (!courseId || !title.trim() || !instructions.trim()) {
-      setError('Course, title, and instructions are required.')
-      return
-    }
-    if (Number.isNaN(marksNum) || marksNum <= 0) {
-      setError('Max marks must be a positive number.')
-      return
-    }
-    if (selectedStudentIds.length === 0) {
-      setError('Select at least one student to assign this assignment to.')
+    const validationError = validateAssignmentInput(
+      courseId,
+      title,
+      instructions,
+      marksNum,
+      selectedStudentIds.length,
+    )
+    if (validationError) {
+      setError(validationError)
       return
     }
 
@@ -131,15 +257,11 @@ export function AdminAssignmentForm({
         maxMarks: marksNum,
         studentIds: selectedStudentIds,
       }
-      if (assignment) {
-        const res = await adminService.updateAssignment(assignment.id, payload)
-        router.push(`/admin/assignments/${res.data.id}`)
-        router.refresh()
-      } else {
-        const res = await adminService.createAssignment(payload)
-        router.push(`/admin/assignments/${res.data.id}`)
-        router.refresh()
-      }
+      const res = assignment
+        ? await adminService.updateAssignment(assignment.id, payload)
+        : await adminService.createAssignment(payload)
+      router.push(`/admin/assignments/${res.data.id}`)
+      router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save assignment.')
     } finally {
@@ -147,190 +269,44 @@ export function AdminAssignmentForm({
     }
   }
 
+  const isEditing = Boolean(assignment)
+
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href={backHref}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary"
-        >
-          <ArrowLeft className="size-3.5" />
-          {assignment ? 'Back to Assignment Details' : 'Back to Assignments'}
-        </Link>
-        <p className="mt-3 text-xs font-bold uppercase tracking-wider text-primary">
-          {assignment ? 'Update Assignment' : 'New Assignment'}
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {assignment ? `Edit ${assignment.title}` : 'Create Assignment'}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Configure assignment instructions, deadline, max marks, and assign single or
-          multiple students.
-        </p>
-      </div>
+      <FormPageHeader
+        backHref={backHref}
+        backLabel={isEditing ? 'Back to Assignment Details' : 'Back to Assignments'}
+        eyebrow={getAssignmentEyebrow(isEditing)}
+        title={assignment ? `Edit ${assignment.title}` : 'Create Assignment'}
+        description="Configure assignment instructions, deadline, max marks, and assign single or multiple students."
+      />
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <Card className="space-y-5 p-6">
-          <h2 className="text-base font-bold text-foreground">Assignment Details</h2>
+        <AssignmentDetailsCard
+          institutions={institutions}
+          courses={filteredCourses}
+          institutionId={institutionFilter}
+          courseId={courseId}
+          title={title}
+          instructions={instructions}
+          dueDateIso={dueDateIso}
+          maxMarks={maxMarks}
+          lockedInstitutionId={lockedInstitutionId}
+          lockedInstitutionName={lockedInstitutionName}
+          onInstitutionChange={handleInstitutionChange}
+          onCourseChange={setCourseId}
+          onTitleChange={setTitle}
+          onInstructionsChange={setInstructions}
+          onDueDateChange={setDueDateIso}
+          onMaxMarksChange={setMaxMarks}
+        />
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {lockedInstitutionId ? (
-              <LockedInstitutionField
-                institutionName={lockedInstitutionName ?? 'Assigned Institution'}
-                label="Institution"
-              />
-            ) : (
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold">
-                  Filter by Institution
-                </label>
-                <Select
-                  value={institutionFilter}
-                  onChange={(e) => handleInstitutionChange(e.target.value)}
-                  className="w-full"
-                >
-                  <option value="">All Institutions</option>
-                  {institutions.map((org) => (
-                    <option key={org.id} value={org.id}>
-                      {org.name}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            )}
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold">Course *</label>
-              <Select
-                value={courseId}
-                onChange={(e) => setCourseId(e.target.value)}
-                className="w-full"
-              >
-                {filteredCourses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title} ({c.instructor})
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold">Assignment Title *</label>
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Usability Synthesis & Wireframe Critique"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold">
-              Description &amp; Instructions *
-            </label>
-            <Textarea
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-              placeholder="Explain deliverables, expected format (PDF/DOCX), evaluation criteria…"
-              className="min-h-28"
-              required
-            />
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold">Due Date</label>
-              <DatePicker value={dueDateIso} onChange={setDueDateIso} />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold">Max Marks *</label>
-              <Input
-                type="number"
-                min={1}
-                value={maxMarks}
-                onChange={(e) => setMaxMarks(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-        </Card>
-
-        <Card className="space-y-4 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-foreground">
-                Assign Students ({selectedStudentIds.length} selected)
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Select single or multiple learners to receive this assignment.
-              </p>
-            </div>
-            <div className="flex items-center gap-3 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setSelectedStudentIds(students.map((s) => s.id))}
-                className="text-primary hover:underline"
-              >
-                Select All
-              </button>
-              {selectedStudentIds.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setSelectedStudentIds([])}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  Clear
-                </button>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="relative max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={studentQuery}
-              onChange={(e) => setStudentQuery(e.target.value)}
-              placeholder="Search students…"
-              className="pl-10"
-            />
-          </div>
-
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredStudents.map((student) => {
-              const selected = selectedStudentIds.includes(student.id)
-              return (
-                <button
-                  key={student.id}
-                  type="button"
-                  onClick={() => toggleStudent(student.id)}
-                  className={cn(
-                    'flex items-start justify-between gap-2 rounded-xl border p-3 text-left transition-colors',
-                    selected
-                      ? 'border-primary bg-primary/8 text-foreground'
-                      : 'border-border bg-card text-foreground hover:bg-muted/60',
-                  )}
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold">{student.name}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">
-                      {student.email}
-                    </p>
-                  </div>
-                  <span
-                    className={cn(
-                      'mt-0.5 grid size-4 shrink-0 place-items-center rounded border',
-                      selected
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border bg-card',
-                    )}
-                  >
-                    {selected ? <Check className="size-3" /> : null}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </Card>
+        <StudentSelectorCard
+          students={students}
+          selectedStudentIds={selectedStudentIds}
+          onChange={setSelectedStudentIds}
+          subtitle="Select single or multiple learners to receive this assignment."
+        />
 
         {error ? (
           <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
@@ -338,21 +314,11 @@ export function AdminAssignmentForm({
           </p>
         ) : null}
 
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
-          <Link
-            href={backHref}
-            className="inline-flex h-10 items-center rounded-full border border-border bg-card px-6 text-xs font-semibold text-foreground hover:bg-muted"
-          >
-            Cancel
-          </Link>
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex h-10 items-center rounded-full bg-primary px-7 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-60"
-          >
-            {saving ? 'Saving…' : assignment ? 'Save Changes' : 'Create Assignment'}
-          </button>
-        </div>
+        <FormActionsBar
+          cancelHref={backHref}
+          saving={saving}
+          submitLabel={getAssignmentSubmitLabel(false, isEditing)}
+        />
       </form>
     </div>
   )
